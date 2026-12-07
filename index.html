@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V2 Gel Blaster Tuner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, a bench tech's planning sheet, exact and calm
+   IDEA the chrono readout and timing card on a gearbox tech's bench
+   PICTURE live FPS readout against the 300 cap, plus a sector gear timing dial for one turn
+   COLOUR steel panel ground, black readout, white, alarm red for the cap
+   TYPE Inter Tight 600 + Inter
+   LAYOUT laptop: inputs left, sticky black readout right; phone: title, readout, inputs, slim sticky bar */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#0b0d0f,#e9edf0);--mute:light-dark(#4d5761,#9aa5af);--line:light-dark(#b9c2ca,#353b41);--soft:light-dark(#eef1f3,#262b30);--red:#e8251a;--amb:light-dark(#9a5b00,#f2b24a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+h3{font-size:18px;margin-bottom:10px}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top .in{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.top p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button:hover{filter:brightness(.94)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chip{min-height:36px;padding:0 10px;font-size:14px;border-color:var(--line)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start;padding-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 8.2em;gap:10px;align-items:center;margin-bottom:8px}
+.f label{font-size:14px;line-height:1.25}
+.f .u{color:var(--mute);font-size:13px}
+.box{display:flex;align-items:center;gap:6px}
+input,select{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}
+input[type=range]{padding:0;accent-color:var(--red);background:none;border:0}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0;line-height:1.45}
+.note b{color:var(--ink);font-weight:600;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+details{margin-top:8px}summary{cursor:pointer;font-size:14px;font-weight:600;min-height:32px}
+.out{position:sticky;top:12px;background:#0b0d0f;color:#f4f6f7;border:1px solid #2a3036;border-radius:12px;padding:20px}
+.st{font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:#f4f6f7;flex:none}
+.st.warn .dot{background:#f2b24a}.st.block .dot{background:var(--red)}
+.big{font:700 clamp(56px,8vw,88px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;margin:6px 0 2px;white-space:nowrap}
+.big small{font-size:20px;font-weight:600;color:#9aa5af;margin-left:6px}
+.big.block{color:var(--red)}
+.meter{position:relative;height:14px;background:#2a3036;border-radius:7px;margin:12px 0 4px}
+.meter i{position:absolute;inset:0 auto 0 0;background:#f4f6f7;border-radius:7px}
+.meter b{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--red)}
+.ml{display:flex;justify-content:space-between;font-size:13px;color:#9aa5af}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin:16px 0;padding:14px 0;border-block:1px solid #2a3036}
+.figs div{font-size:13px;color:#9aa5af;line-height:1.3}
+.figs b{display:block;font:600 22px "Inter Tight",sans-serif;color:#f4f6f7;white-space:nowrap}
+.flags{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:6px}
+.flags li{padding-left:18px;position:relative;line-height:1.4}
+.flags li::before{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;border-radius:50%;background:#9aa5af}
+.flags .bad::before{background:var(--red)}.flags .warn::before{background:#f2b24a}.flags .ok::before{background:#f4f6f7}
+.fig{position:relative;min-height:300px;margin-top:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Inter,sans-serif}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#c3cbd2;margin-top:6px}
+.leg span{display:flex;align-items:center;gap:6px}.leg i{width:14px;height:6px;border-radius:3px;display:inline-block}
+@keyframes chg{from{box-shadow:0 0 0 3px var(--red)}to{box-shadow:0 0 0 3px transparent}}
+.chg{animation:chg 1.2s ease-out}
+@media(prefers-reduced-motion:reduce){.chg{animation:none}}
+#applied{font-size:13px;color:#c3cbd2;margin:8px 0 0;min-height:1em}
+@keyframes flash{from{color:#f2b24a}to{color:#f4f6f7}}
+.figs b.flash{animation:flash 1.4s ease-out}
+@media(prefers-reduced-motion:reduce){.figs b.flash{animation:none}}
+.oh{font-size:15px;margin:18px 0 8px;color:#f4f6f7}
+.br2{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;color:#c3cbd2;margin-bottom:6px}
+.br2 .t{position:relative;height:14px;background:#2a3036;border-radius:4px}
+.br2 .t i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#f4f6f7}
+.br2 .t b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e8251a}
+.br2 .v{white-space:nowrap;color:#f4f6f7;font-weight:600}
+.br2.cur .n{color:#f4f6f7;font-weight:700}
+.vnote{font-size:13px;color:#9aa5af;margin:4px 0 0}
+.sprread{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--soft);font-size:13px}
+.sprread .h{display:block;margin:0 0 8px;font-size:14px;font-weight:600;color:var(--ink)}
+.sprread .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.sprread .g div{display:flex;justify-content:space-between;gap:8px;color:var(--mute)}
+.sprread .g b{color:var(--ink);white-space:nowrap}
+.sprread .g i{font-style:normal;font-size:12px;margin-left:4px}
+.sprread .up{color:#2e9e5b}.sprread .dn{color:var(--red)}
+.sprread .t{display:block;margin:8px 0 0;color:var(--mute)}
+.sprread .g div{display:flex}.sprread .g{display:grid}
+@media(max-width:600px){.sprread .g{grid-template-columns:1fr}}
+.cylt th,.cylt td{padding:6px 4px}
+.why{margin:12px 0 0;border-left:3px solid var(--amb);padding:6px 0 6px 12px;font-size:14px}
+.why ul{margin:6px 0 0;padding-left:18px}
+.why li{margin:3px 0}
+.recbox{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.recbox h3{font-size:16px;margin:0 0 6px}.recbox ul{margin:0;padding-left:18px;font-size:15px;display:grid;gap:4px}.recbox li b{white-space:nowrap}
+input.bad{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 12%,var(--soft))}
+.est{font-size:13px;color:var(--mute);margin:0 0 12px}
+#bar{display:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel)}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr.cur td{background:var(--soft)}
+tr.ext td{color:var(--mute)}
+.bal{margin-bottom:14px}
+.tops{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+.tops.ok{border-left:6px solid var(--ink)}.tops.diff{border-left:6px solid #f2b24a}.tops.block{border-left:6px solid var(--red)}
+.optbtn.hide{display:none}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px;background:#0b0d0f;color:#f4f6f7;border-radius:8px;padding:12px;margin-top:10px}
+.mini div{font-size:13px;color:#9aa5af;line-height:1.3}.mini b{display:block;font:600 20px "Inter Tight",sans-serif;color:#f4f6f7;white-space:nowrap}
+.mini .r b{color:var(--red)}.mini .a b{color:#f2b24a}.balh{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.bal input[type=range]{min-height:44px;flex:1 1 0;width:auto}
+.bal .u{flex:none}
+.ck{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:8px;min-height:44px}.ck input{width:22px;min-height:22px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1300px){.two{grid-template-columns:minmax(0,1fr)}}
+.caps{list-style:none;padding:0;margin:10px 0 0;font-size:14px;display:grid;gap:4px}.caps b{font-weight:600}
+select:disabled,input:disabled{opacity:.5}
+td.bad{color:var(--red);font-weight:600}
+.note a{color:inherit}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.recs .pn b{display:block;font:600 22px "Inter Tight",sans-serif;margin:2px 0 6px}
+.recs .pn p{margin:0;font-size:15px;color:var(--mute)}
+.asm{columns:2 340px;column-gap:32px;font-size:15px;padding-left:18px;margin:0}
+.asm li{margin-bottom:8px;break-inside:avoid}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}#bar{display:flex;position:sticky;top:0;z-index:5;gap:14px;flex-wrap:wrap;justify-content:space-between;background:#0b0d0f;color:#f4f6f7;padding:10px max(4vw,16px);font-size:15px;font-weight:600}#bar .r{color:var(--red)}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}
+.stack td{text-align:right}}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .35s ease}}
+</style>
+</head>
+<body>
+<div id="bar" aria-live="polite"></div>
+<header class="band top"><div class="in">
+ <div><h1>V2 gel blaster tuner</h1>
+ <p>Plan V2 gearbox upgrades, tune the MOSFET and motor, and keep every setup under your FPS cap.</p></div>
+ <div class="acts"><button id="copy">Copy setup</button><button id="reset">Reset to sample</button></div>
+</div>
+<div class="in tops" id="tops" aria-live="polite"><span id="topst"></span><button class="pri optbtn" id="optA">Optimise for slider</button></div>
+<div class="in recbox" id="recbox"><h3>Recommendations</h3><ul id="reclist"></ul></div>
+</header>
+
+<main class="band main in">
+ <section>
+  <p class="est">Values marked ≈ are estimates from the model below. Starting inputs are a sample V2 gel build, not your blaster: enter your own parts, then calibrate with a chrono reading.</p>
+  <div class="grid" id="panels"></div>
+ </section>
+ <aside class="out" aria-live="polite">
+  <div class="st" id="st"><span class="dot"></span><span id="stt"></span></div>
+  <div class="big" id="fps"></div>
+  <div class="meter"><i id="mi"></i><b id="mb"></b></div>
+  <div class="ml"><span>0</span><span id="mcap"></span></div>
+  <p id="applied" aria-live="polite"></p>
+  <div class="figs" id="figs"></div>
+  <ul class="flags" id="flags"></ul>
+  <div class="fig" id="dialbox"><svg id="dial" role="img" aria-label="Sector gear timing for one turn"></svg></div>
+  <div class="leg">
+   <span><i style="background:#6b7680"></i>Pre-engagement</span>
+   <span><i style="background:#fff"></i>Compression (teeth on piston)</span>
+   <span><i style="background:#3a4148"></i>Post-engagement</span>
+   <span><i style="background:#9aa5af"></i>Piston travel needed</span>
+   <span><i style="background:#e8251a"></i>Problem</span>
+  </div>
+  <h3 class="oh">Air volume: cylinder vs barrel</h3>
+  <div id="vol"></div>
+  <h3 class="oh">Gear ratio vs rate of fire</h3>
+  <div id="gr"></div>
+ </aside>
+</main>
+
+<section class="band"><div class="in">
+ <h2>Best setup under the cap</h2>
+ <p class="note" style="margin:0 0 14px">Searches spring, barrel length (up to your max), cylinder porting and gear ratio, then sets AOE pad, ROF limit, brake and pre-cock within what your MOSFET allows. Only setups under your FPS cap are kept. Your gel, barrel bore, motor, battery and calibration stay fixed.</p>
+ <div class="pn bal">
+  <div class="balh"><label for="w">Range or stability</label><span id="wl"></span></div>
+  <div class="box"><span class="u">Range</span><input type="range" id="w" data-k="w" min="0" max="100" step="5"><span class="u">Stability</span></div>
+  <div class="mini" id="mini" aria-live="polite"></div>
+  <p class="note" id="wn"></p>
+  <label class="ck"><input type="checkbox" id="follow"> Apply the top setup to my inputs as the slider moves</label>
+  <button class="pri optbtn" id="optB">Optimise: apply the best setup for this slider position</button>
+ </div>
+ <div class="two">
+  <div class="scroll"><table class="stack" id="opt"><thead><tr><th>Setup</th><th>Spring</th><th>Barrel</th><th>Cylinder vol.</th><th>Cyl:barrel</th><th>Gears</th><th>Motor rpm</th><th>Pre-eng.</th><th>ROF limit</th><th>FPS ≈</th><th>Range ≈</th><th>Straight / consistency ≈</th><th></th></tr></thead><tbody></tbody></table><div class="why" id="why" aria-live="polite"></div></div>
+  <div><h3>Cylinder volume, spring and barrel</h3><p class="note" style="margin:0 0 8px">For each cylinder volume: the barrel that keeps the cylinder to barrel ratio in the target band for this slider position (your bore, stroke, AOE pad and barrel ID), and the strongest spring that stays under the cap with that barrel. Lower springs pair with fuller cylinders.</p>
+  <div class="scroll"><table id="ptab"><thead><tr><th>Cylinder vol.</th><th>Air</th><th>Best barrel</th><th>Band</th><th>Strongest spring</th></tr></thead><tbody></tbody></table></div></div>
+ </div>
+</div></section>
+
+<section class="band"><div class="in">
+ <h2>Spring data, M70 to M150</h2>
+ <p class="note" style="margin:0 0 14px">Rated FPS is the published figure for a 0.20 g BB. Spring rate is the published K-value. Gel FPS is this page's estimate for each spring in your current setup. Rows in grey are extended from the published line, not published themselves. Typical AEG spring length is about 175 to 180 mm; check yours, as brands differ.</p>
+ <div class="scroll"><table class="stack" id="spr"><thead><tr><th>Spring</th><th>Rated FPS (0.20 g BB)</th><th>Rated energy</th><th>Spring rate K</th><th>Gel FPS here ≈</th><th>Hottest shot ≈</th><th>Range ≈</th><th>Consistency ≈</th><th>ROF ≈</th><th>Current ≈</th><th>Against your cap</th><th></th></tr></thead><tbody></tbody></table></div>
+ <p class="note">Sources: published spring FPS from <a href="https://www.patrolbase.co.uk/airsoft-buying-guides/buying-guide-aeg-springs-what-spring-for-what-fps">Patrol Base</a> and <a href="https://x-forcetactical.com.au/product/x-force-m110-spring">X-Force Tactical</a>; K-values from <a href="https://www.atom-airsoft.fi/wp-content/uploads/2024/01/Momentum-Spring-M90.pdf">Momentum springs</a>. Ratings are directional: chrono every spring.</p>
+</div></section>
+
+<section class="band"><div class="in">
+ <h2>Controller and motor settings for range and stability</h2>
+ <p class="note" style="margin:0 0 14px">Recommended for the current setup. Names differ between controllers; match by what the setting does.</p>
+ <div class="recs" id="recs"></div>
+</div></section>
+
+<section class="band"><div class="in">
+ <h2>How the estimates work</h2>
+ <ol class="asm">
+  <li>Spring energy comes from the spring table above: published FPS with a 0.20 g BB (M85 to M150), with M70 to M80 extended along the same line. Reference energy <code>E = ½ × 0.0002 kg × v²</code>. Between listed ratings the values are interpolated. Real springs vary by about ±10%.</li>
+  <li>Gel shot energy <code>= E × volume efficiency × (effective stroke ÷ stroke) × (1 − porting)^1.15 (porting = 100% − cylinder volume) × 0.85 gel loss × (gel mass ÷ 0.2 g)^0.12 × air seal × calibration</code>. Air seal: good 1.00, average 0.94, poor 0.85.</li>
+  <li>Gel mass from diameter at 1.0 g/cc (fully hydrated water gel).</li>
+  <li>Volume efficiency peaks at a cylinder to barrel ratio of 1.7:1 and falls by <code>0.35 × ln²(r ÷ 1.7)</code> below it and <code>0.12 × ln²(r ÷ 1.7)</code> above it. The 1.4 to 2.0 band is treated as the sweet spot.</li>
+  <li>Sector gear pitch radius 15 mm: compression arc = effective stroke ÷ 15 mm (in radians). Each piston tooth removed from the rear shortens the stroke by about 3.3 mm. AOE pad ≈ 15 mm × AOE error (radians); the pad also shortens the stroke.</li>
+  <li>Loaded motor speed = KV × volts × load factor (0.60 to 0.92, lower with stronger springs and faster gears). ROF = loaded RPM ÷ 60 ÷ gear ratio × ROF limit.</li>
+  <li>Piston travel ≈ <code>13 ms × √(100 ÷ M) × √(effective stroke ÷ 50 mm)</code>. Piston chase when the free part of the sector turn passes faster than that.</li>
+  <li>Motor: rated RPM taken at 11.1 V, so KV = rated RPM ÷ 11.1. Brushed motors: 0.06 lower load factor, 30% more overspin, 20 ms spin-up instead of 12 ms, consistency −3. Current ≈ (spring energy ÷ 0.25 × shots per second ÷ motor efficiency 0.70 brushless or 0.55 brushed + 20 W) ÷ volts. The slider picks among Solink models (or the V5's RPM, 25k to 46k) and pre-engagement 15° to 60°, preferring lower RPM, less current and pre-engagement at least 1.5 × overspin toward stability.</li>
+  <li>Semi-auto overspin ≈ 3° per rps with no brake, 1.4° soft, 0.6° strong. Trigger response = 12 ms spin-up + rotation from stop point to release.</li>
+  <li>Range: point mass with flat hop at the muzzle, drag coefficient 0.47, air 1.16 kg/m³ (about 30 °C, as in Singapore), fired from 1.5 m; hop lift falls with speed squared. Distance is to where it reaches the ground.</li>
+  <li>Range or stability slider (w from 0 to 1): score = (1 − 0.8w) × range ÷ best range + (0.15 + 0.65w) × consistency ÷ 100 − w × 0.5 × |ln(ratio ÷ 1.7)|. The ratio target band is 1.7 ± 0.3 × (1 − 0.5w). The mean FPS ceiling drops from cap minus margin by up to 20 fps toward stability, for headroom and less spring stress. The hottest shot (mean plus spread) must always stay under the cap; there is no separate safety margin. ROF limit aims at feed rate × (1 − 0.2w) and piston chase × (0.95 − 0.2w).</li>
+  <li>MOSFET features come from the sellers' pages linked in the controller panel; the four named Taobao units (XYZ V3.0, XYZ 4.0, Firefly 2.0, Xinghe Lab No. 2) come from their listing titles only, and each says which parts are guessed linked in the controller panel. Taobao units vary by listing, so they are grouped by what the listing says they do. Settings a MOSFET cannot change are locked: no brake means off, a fixed brake means on, and no ROF control means 100%.</li>
+  <li>Consistency is a 0 to 100 heuristic from volume ratio, AOE, piston chase margin, feed rate, pre-cock, air seal, barrel length motor strain and spring stress (−0.5 per spring step above M80, for spring fatigue, piston slam and heat drift; this is why lower springs such as M70 to M95 score steadier). Shot spread ≈ 1% + (100 − score) ÷ 25 %. Teeth to grind: the fewest (0 to 5) that give a piston return window ≥ 1.15 × piston travel time, keep semi-auto overspin within 1.2 × the pre-engagement that fits, and leave ≥ 60° post-engagement; each tooth ≈ 3.3 mm and ≈ 12.6° at the 15 mm pitch radius. Sector delayer: gels need about half a feed-rate cycle (500 ÷ feed rate ms) with the nozzle open; open time ≈ post-engagement time; the shortfall in degrees sets the delayer size. Straightness (0 to 100) = 100 − 60 × ln(ratio ÷ 1.7)² − 0.25 per fps above 230 − 0.3 per spring step above M80 − 0.3 × (100 − consistency) − 1.5 per 10 mm of barrel under 220 mm; it follows the common practice of a low spring with cylinder volume matched to barrel length. The slider's stability side scores the average of straightness and consistency.</li>
+  <li>Calibration scales energy by (chrono reading ÷ estimate)². Always check every build with a chronograph and your own gels before play.</li>
+ </ol>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const D={gel:7.5,cap:300,margin:0,chrono:'',cal:1,spring:100,bore:23.75,stroke:50,port:0,seal:'avg',bb:7.8,bl:300,maxbl:400,chronoU:'fps',ratio:18,motor:'sl-lp35',kv:3150,volt:11.1,feed:20,pre:25,aoe:8,pad:2,teeth:0,brake:'strong',pc:0,rof:70,mos:'tb-prog',w:50,follow:false,optT:true,preAuto:true,rofAuto:true,portAuto:true,t1:12,t2:38,t3:14,t4:39,t5:13,t6:31};
+let s;try{s={...D,...JSON.parse(localStorage.getItem('gelv3')||'{}')}}catch(e){s={...D}}
+s.spring=Math.min(150,Math.max(70,Math.round(s.spring/5)*5));
+const save=()=>{try{localStorage.setItem('gelv3',JSON.stringify(s))}catch(e){}};
+s.margin=0;
+if(!(s.cal>=.3&&s.cal<=3))s.cal=1;
+const R=15,RATIOS=[13,16,18],SPRS=[];for(let m=70;m<=150;m+=5)SPRS.push(m);
+s.ratio=RATIOS.reduce((a,g)=>Math.abs(g-s.ratio)<Math.abs(a-s.ratio)?g:a);
+const SF=[[70,230,1],[80,262,1],[85,280],[90,295],[95,310],[100,329],[105,344],[110,360],[120,392],[130,428],[140,460],[150,490]];
+const SK=[[70,270,1],[80,337,1],[90,404],[100,471],[110,565],[120,723],[130,914],[140,971],[150,1072]];
+const lin=(T,x)=>{if(x<=T[0][0])return T[0][1]*x/T[0][0];for(let i=1;i<T.length;i++)if(x<=T[i][0]){const[a,b]=T[i-1],[c,d]=T[i];return b+(d-b)*(x-a)/(c-a)}const[a,b]=T[T.length-2],[c,d]=T[T.length-1];return d+(d-b)*(x-c)/(c-a)};
+const MOS=[
+ {id:'none',n:'No MOSFET (trigger contacts)',br:'none',pc:'none',rof:0,via:'Nothing to set',note:'Stock switch wiring. Expect overspin in semi and a random piston stop in auto.'},
+ {id:'tb-basic',n:'Taobao basic MOSFET (switch only)',br:'none',pc:'none',rof:0,via:'Nothing to set',note:'Listings that only say MOS管 or 电子开关. Saves the trigger contacts, nothing else.',kw:'MOS管, 电子开关'},
+ {id:'tb-brake',n:'Taobao MOSFET with active brake',br:'fixed',pc:'none',rof:0,via:'Fixed, nothing to set',note:'Listings that add 刹车 (brake). Brake is always on.',kw:'刹车, 主动刹车'},
+ {id:'tb-prog',n:'Taobao programmable (brake, pre-cock, ROF)',br:'adj',pc:'levels',rof:30,via:'Trigger-pull sequences or a phone app, by listing',note:'Listings that list 预压 (pre-cock), 射速调节 (ROF) and 可编程 (programmable). Check the listing for each one.',kw:'预压, 射速调节, 可编程, 刹车'},
+ {id:'xyz3',n:'XYZ V3.0 optical (Taobao)',br:'fixed',pc:'levels',rof:0,via:'Programmable, method not in title',ok:'optical trigger, two-stage trigger (semi on first stage), auto pre-cock, programmable',gu:'active brake (assumed on), no ROF control (not in title)',t:'XYZ电子火控V3.0光控单发双行程自动预供可编程电子火控'},
+ {id:'xyz4',n:'XYZ 4.0 microswitch (Taobao)',br:'fixed',pc:'levels',rof:0,via:'Not in title',ok:'microswitch trigger, auto pre-cock, XT30 plug, low-voltage cutoff, V2 gearbox',gu:'active brake (assumed on), no ROF control and no programming (not in title)',t:'XYZ4.0 微动火控 自动预供 xt30接口 低电压保护 二号波火控'},
+ {id:'firefly2',n:'Firefly (萤火) 2.0 microswitch (Taobao)',br:'adj',pc:'levels',rof:0,via:'Programmable, method not in title',ok:'microswitch trigger, programmable, 双归位 dual return position (probably two stop points), adjustable precise brake, pre-cock, burn protection',gu:'no ROF control (not in title)',t:'萤火电子火控2.0微动版可编程双归位调节精准刹车预供防烧'},
+ {id:'xinghe2',n:'Xinghe Lab (星河实验室) Disruptor No. 2 (Taobao)',br:'fixed',pc:'none',rof:0,via:'Self-learning setup',ok:'self-learning (learns the stop point), keeps the safety selector working, precise brake, supports “HOT” (meaning unclear)',gu:'no pre-cock and no ROF control (not in title)',t:'星河实验室 颠覆系列2号火控 自学习保留保险刹车准确支持火热HOT'},
+ {id:'jt-basic',n:'JeffTron V2 MOSFET (basic)',br:'none',pc:'none',rof:0,via:'Nothing to set',note:'Seller says the piston stops at a random position in auto, so no brake or pre-cock.',src:'https://x-forcetactical.com.au/product/mosfet-by-jefftron-v2-with-wiring'},
+ {id:'dtu',n:'T238 DTU V2 Basic',br:'fixed',pc:'none',rof:0,via:'Trigger programming (entry level)',note:'Active brake, binary and paintball trigger modes. Pre-cock and ROF control are not listed.',src:'https://t238.net/zh/products/dtu-v2-basicv1-9-for-v2-gearbox'},
+ {id:'kestrel',n:'E-Shooter Kestrel V2 Basic',br:'fixed',pc:'levels',rof:0,via:'Trigger programming',note:'Active brake, 5 pre-cock levels, burst, brushless ready. ROF control is not listed.',src:'https://www.cybertrigger.com.au/product/eshooter-kestrel-basic-mosfet-for-gel-blaster/'},
+ {id:'bigrrr',n:'Bigrrr Enhanced V2',br:'adj',pc:'levels',rof:30,via:'See seller instructions',note:'Seller lists active brake, pre-cocking, ROF control and fire modes.',src:'https://gelballundercover.com.au/products/bigrrr-enhanced-v2-mosfet'},
+ {id:'aster',n:'GATE Aster V2 SE Basic',br:'adj',pc:'levels',rof:0,via:'Trigger programming; USB-Link or Blu-Link for more',note:'Brake 100%, 60%, brushless or off; pre-cock low, mid or high; trigger sensitivity. ROF control is not listed on the Basic.',src:'https://hristo.hr/en/product/gate-aster-v2-se-set-basic-rear'},
+ {id:'titan',n:'GATE Titan V2 Basic (gel ready)',br:'adj',pc:'levels',rof:30,via:'Gelsoft app or USB-Link / Blu-Link',note:'Active brake, automatic pre-cock, ROF control, burst, adjustable trigger sensitivity.',src:'https://mirtactical.com/airsoft/airsoft-internal-parts/mosfets/gate-titan-v2-basic-rear-wired-mosfet-for-gel-blasters'},
+ {id:'leviathan',n:'JeffTron Leviathan V2 (gel)',br:'adj',pc:'levels',rof:40,via:'Phone app (iOS or Android)',note:'Adjustable or off brake, semi pre-cock, ROF down to 40%, three bursts.',src:'https://www.evike.com/products/107439/'},
+ {id:'other',n:'Other fully programmable',br:'adj',pc:'free',rof:30,via:'Your unit\'s method',note:'Every setting unlocked.'}];
+const MOT=[
+ {id:'sl-lp25',n:'Solink Lite Plus 25K',rpm:25000,ty:'bl',sl:1,note:'25,000 rpm class. Runs on 7.4 to 16.8 V, active-brake compatible.',src:'https://airsoftstation.com/solink-lite-plus-brushless-31k-rpm-classic-airsoft-aeg-motor-short/'},
+ {id:'sl-lp28',n:'Solink Lite Plus 28K',rpm:28000,ty:'bl',sl:1,note:'28,000 rpm class. Runs on 7.4 to 16.8 V.',src:'https://airsoftstation.com/solink-lite-plus-brushless-28k-rpm-classic-airsoft-aeg-motor-short/'},
+ {id:'sl-lp31',n:'Solink Lite Plus 31K',rpm:31300,ty:'bl',sl:1,note:'31,300 rpm no-load, 2245 g·cm stall torque, 361 W peak, 7.4 to 16.8 V, overheat protection.',src:'https://airsoftstation.com/solink-lite-plus-brushless-31k-rpm-classic-airsoft-aeg-motor-short/'},
+ {id:'sl-lp35',n:'Solink Lite / Lite Plus 35K',rpm:35000,ty:'bl',sl:1,note:'35,000 rpm class, high torque (no figure published).',src:'https://spadestactical.com/products/solink-lite-brushless-motor-35k-rpm-long-axle'},
+ {id:'sl-sx34',n:'Solink SX-1 34K (blue)',rpm:34000,ty:'bl',sl:1,note:'34,000 rpm at 11.1 V.',src:'https://www.redwolfairsoft.com/solink-motor-sx-1-high-speed-super-torque-brushless-aeg-motor-39000rpm-black-short-axle-11-1v.html'},
+ {id:'sl-sx39',n:'Solink SX-1 39K (black)',rpm:39000,ty:'bl',sl:1,note:'39,000 rpm at 11.1 V; 556 g·cm and 22.8 A at peak efficiency; rated to M190.',src:'https://www.redwolfairsoft.com/solink-motor-sx-1-high-speed-super-torque-brushless-aeg-motor-39000rpm-black-short-axle-11-1v.html'},
+ {id:'sl-sx48',n:'Solink SX-1 48K (red)',rpm:48000,ty:'bl',sl:1,note:'48,000 rpm at 11.1 V.',src:'https://www.redwolfairsoft.com/solink-motor-sx-1-high-speed-super-torque-brushless-aeg-motor-39000rpm-black-short-axle-11-1v.html'},
+ {id:'sl-v5',n:'Solink 5th gen V5 (programmable RPM)',rpm:40000,prog:1,ty:'bl',sl:1,note:'RPM set in its programmer in 1,000 rpm steps (listed up to 46,000), active brake, one-way bearing. The slider picks the RPM.',src:'https://www.azraelsarmoury.com/products/solink-v5-51000rpm-long-axis-brushless-motor-for-aeg-gel-blaster-1'},
+ {id:'br-std',n:'Standard brushed motor',rpm:25000,ty:'br',note:'Sample about 25,000 rpm at 11.1 V: enter your motor\'s KV. Slower to spin up and sags more under load than brushless.'},
+ {id:'bl-other',n:'Other brushless (enter KV)',rpm:0,ty:'bl',note:'Enter its KV (rated rpm ÷ rated volts).'}];
+const mot=t=>MOT.find(m=>m.id===(t||s).motor)||MOT[3];
+const mos=()=>MOS.find(m=>m.id===s.mos)||MOS[3];
+const brFor=(M,w)=>M.br==='none'?'off':M.br==='fixed'?'strong':w>=.3?'strong':'soft';
+const sfps=m=>lin(SF,m),sk=m=>lin(SK,m),isExt=m=>m<85;
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+const mass=d=>4/3*Math.PI*(d/2)**3/1e6;
+const rc=new Map();
+function rng(fps,d,m){const key=Math.round(fps)+'|'+d;if(rc.has(key))return rc.get(key);const v0=fps*.3048,A=Math.PI*(d/2000)**2,k=.5*1.16*.47*A/m;let x=0,y=1.5,vx=v0,vy=0,t=0;const dt=.002;while(y>0&&t<4){const v=Math.hypot(vx,vy),lift=9.81*Math.min(1,(v/v0)**2);vx+=-k*v*vx*dt;vy+=(-k*v*vy-9.81+lift)*dt;x+=vx*dt;y+=vy*dt;t+=dt}rc.set(key,x);return x}
+function calc(t){
+ const m=mass(t.gel),sEff=Math.max(10,t.stroke-t.pad-t.teeth*3.3);
+ const Vc=Math.PI*(t.bore/2)**2*sEff*(1-t.port/100),Ab=Math.PI*(t.bb/2)**2,Vb=Ab*t.bl,r=Vc/Vb;
+ const Eref=.5*.0002*(sfps(t.spring)*.3048)**2,lr=Math.log(r/1.7);
+ const fVol=cl(1-(lr<0?.35:.12)*lr*lr,.3,1),fSeal={good:1,avg:.94,poor:.85}[t.seal]||.94;
+ const E=Eref*fVol*(sEff/t.stroke)*(1-t.port/100)**1.15*.85*(m/.0002)**.12*fSeal*t.cal;
+ const fps=Math.sqrt(2*E/m)/.3048;
+ const br=mot(t).ty==='br',strain=t.spring/100*18.72/t.ratio,lf=cl(.88-.08*(strain-1)-(br?.06:0),.55,.92);
+ const rpm=t.kv*t.volt*lf,rpsRaw=rpm/60/t.ratio,rps=rpsRaw*t.rof/100;
+ const over=rps*({strong:.6,soft:1.4,off:3}[t.brake]??1.4)*(br?1.3:1);
+ const comp=cl(sEff/R*180/Math.PI,90,300),free=360-comp,preRec=cl(Math.ceil((over*1.5+5)/5)*5,15,Math.max(15,Math.floor((free-90)/5)*5)),pre=cl(t.preAuto!==false?preRec:t.pre,0,free-5),post=free-pre;
+ const travel=13*Math.sqrt(471/sk(t.spring))*Math.sqrt(sEff/50),chaseRps=free/360/(travel/1000);
+ const win=free/360/rps*1000,need=travel/1000*rps*360;
+ const padSug=t.aoe*Math.PI/180*R,aoeRes=t.aoe-t.pad/R*180/Math.PI;
+ const pc=t.pc/100,trig=(br?20:12)+(pc>0?comp*(1-pc):pre+comp)/360/rps*1000;
+ let cons=100-40*lr*lr-Math.max(0,Math.abs(aoeRes)-4)*1.5;
+ if(win<travel)cons-=35;else if(win<travel*1.15)cons-=15;
+ cons-=Math.max(0,rps-t.feed)*3+pc*15+({good:0,avg:4,poor:10}[t.seal]??4)+Math.max(0,(200-t.bl)/10)+Math.max(0,(strain-1.3)*40);
+ if(over>pre&&pc===0)cons-=10;
+ if(br)cons-=3;
+ cons-=Math.max(0,t.spring-80)*.5;
+ cons=cl(cons,5,100);
+ const spread=1+(100-cons)/25,range=rng(fps,t.gel,m);
+ const straight=cl(100-60*lr*lr-Math.max(0,fps-230)*.25-Math.max(0,t.spring-80)*.3-(100-cons)*.3-Math.max(0,(220-t.bl)/10)*1.5,5,100),stab=(cons+straight)/2;
+ const idealLo=Vc/(2*Ab),idealHi=Vc/(1.4*Ab);
+ const amps=((Eref*(sEff/t.stroke)/.25)*rps/(br?.55:.7)+20)/t.volt;
+ return {preRec,fVol,fSeal,fs:sEff/t.stroke,fp:(1-t.port/100)**1.15,br,amps,m,sEff,Vc,Vb,r,E,fps,strain,rpm,rpsRaw,rps,comp,free,pre,post,travel,chaseRps,win,need,over,padSug,aoeRes,pc,trig,cons,spread,range,idealLo,idealHi,straight,stab};
+}
+const recRof=(t,c,w=s.w/100)=>{const M=mos();if(!M.rof)return 100;return cl(Math.floor(Math.min(t.feed*(1-.2*w),c.chaseRps*(.95-.2*w))/c.rpsRaw*20)*5,M.rof,100)};
+
+const PORTS=[0,15,20,25,30,40,50],cv=p=>(100-p)+'%';
+if(!PORTS.includes(s.port))s.port=PORTS.reduce((a,b)=>Math.abs(b-s.port)<Math.abs(a-s.port)?b:a);
+const ceilW=()=>s.cap-1-20*s.w/100;
+function autoPort(t,ceil=ceilW()){let b=null;for(const p of PORTS){const c=calc({...t,port:p});if(c.fps<=ceil&&c.fps*(1+c.spread/100)<s.cap-1){const d=Math.abs(Math.log(c.r/1.7));if(!b||d<b.d-.02)b={p,d}}}return b?b.p:PORTS[PORTS.length-1]}
+const N=(k,l,u,o={})=>({k,l,u,o});
+const P=[
+ ['Gel and FPS cap',[N('gel','Gel diameter','mm',{step:.1,min:6,max:9.5}),N('cap','FPS cap','fps',{step:5,min:100,max:500})],'Gel mass ≈ <b id="o-mass"></b>. Mean FPS must stay below <b id="o-lim"></b>.'],
+ ['Spring and cylinder',[N('spring','Spring','',{sel:SPRS.map(m=>[m,'M'+m+' (≈'+Math.round(sfps(m))+' fps rated)'])}),N('bore','Cylinder bore','mm',{step:.05,min:20,max:27}),N('stroke','Full piston stroke','mm',{step:.5,min:35,max:60}),N('port','Cylinder volume (porting)','',{sel:PORTS.map(p=>[p,p?(100-p)+'% (ported)':'100% (no port)'])}),N('seal','Air seal','',{sel:[['good','Good (sealed, lubed)'],['avg','Average'],['poor','Poor or untested']]})],'Swept volume ≈ <b id="o-vc"></b> over an effective stroke of <b id="o-seff"></b>. <span id="o-cylx"></span><span id="o-cylt" class="sprread" style="display:block"></span><label class="ck" style="margin-top:6px"><input type="checkbox" id="portAuto"> Cylinder volume follows the spring, barrel length and ID, and slider (matched for straight flight)</label><span id="sprread" class="sprread" style="display:block"></span>'],
+ ['Barrel',[N('bb','Inner barrel bore','mm',{step:.05,min:6.5,max:9.5}),N('bl','Inner barrel length','mm',{step:5,min:80,max:700}),N('maxbl','Longest barrel that fits','mm',{step:10,min:100,max:700})],'Barrel volume ≈ <b id="o-vb"></b>. Cylinder to barrel ratio <b id="o-ratio"></b>. Sweet-spot barrel for this cylinder ≈ <b id="o-ideal"></b>.'],
+ ['Gears and motor',[N('ratio','Gear ratio','',{sel:RATIOS.map(r=>[r,r+':1'])}),N('motor','Motor','',{sel:MOT.map(m=>[m.id,m.n])}),N('kv','Motor KV (rpm per volt)','rpm/V',{step:10,min:500,max:8000}),N('volt','Battery','',{sel:[['7.4','7.4 V (2S LiPo)'],['11.1','11.1 V (3S LiPo)'],['14.8','14.8 V (4S LiPo)']]}),N('feed','Reliable gel feed rate','rps',{step:1,min:5,max:50})],'Rated ≈ <b id="o-rrpm"></b> at this battery, loaded ≈ <b id="o-rpm"></b>, current ≈ <b id="o-amp"></b> in full auto. <span id="o-mot"></span> Unlimited ROF ≈ <b id="o-raw"></b>, piston chase starts ≈ <b id="o-chase"></b>.',1],
+ ['Sector timing and AOE',[N('pre','Pre-engagement (stop point to first tooth)','°',{step:1,min:0,max:120}),N('aoe','AOE error (measured)','°',{step:.5,min:-20,max:30}),N('pad','AOE pad thickness','mm',{step:.1,min:0,max:6}),N('teeth','Piston teeth removed (short stroke)','',{step:1,min:0,max:5})],'Compression arc ≈ <b id="o-comp"></b>, post-engagement ≈ <b id="o-post"></b>. Pad for flush AOE ≈ <b id="o-pad"></b>, AOE left ≈ <b id="o-res"></b>.<span id="o-engx" class="sprread" style="display:block"></span>',3],
+ ['MOSFET and controller',[N('mos','MOSFET','',{sel:MOS.map(m=>[m.id,m.n])}),N('brake','Active brake','',{sel:[['strong','Strong'],['soft','Soft'],['off','Off']]}),N('pc','Pre-cocking','%',{range:[0,90,10]}),N('rof','ROF limit','%',{range:[30,100,5]})],'ROF ≈ <b id="o-rps"></b>, trigger response ≈ <b id="o-trig"></b>, semi-auto overspin ≈ <b id="o-over"></b>.</p><p class="note" id="o-rofx"></p><label class="ck"><input type="checkbox" id="rofAuto"> ROF limit follows battery, motor speed, gear ratio and slider (recommended)</label><ul class="caps" id="caps"></ul><p class="note" style="display:none">'],
+ ['Chrono calibration',[N('chrono','Chrono reading with these parts','',{step:.1,min:0,max:600}),N('chronoU','Chrono shows','',{sel:[['fps','fps (feet per second)'],['mps','m/s (metres per second)']]})],'Model factor <b id="o-cal"></b>. <span id="o-calm"></span> Enter an average of 5+ shots with your gels, then calibrate.',2]
+];
+const RG={};for(const[,fs]of P)for(const f of fs)if(f.o.min!==undefined)RG[f.k]=[f.o.min,f.o.max];
+for(const k in RG){const v=s[k];if(typeof D[k]==='number'&&!(isFinite(v)&&v>=RG[k][0]&&v<=RG[k][1]))s[k]=D[k]}
+for(const k in D)if(typeof D[k]==='number'&&!isFinite(s[k]))s[k]=D[k];
+const field=f=>{const o=f.o,v=s[f.k];let c;
+ if(o.sel)c=`<select id="${f.k}" data-k="${f.k}">${o.sel.map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}</select>`;
+ else if(o.range)c=`<div class="box"><input type="range" id="${f.k}" data-k="${f.k}" min="${o.range[0]}" max="${o.range[1]}" step="${o.range[2]}"><span class="u" id="v-${f.k}" style="width:3em;text-align:right"></span></div>`;
+ else c=`<div class="box"><input type="number" inputmode="decimal" id="${f.k}" data-k="${f.k}" step="${o.step}" min="${o.min}" max="${o.max}"><span class="u">${f.u}</span></div>`;
+ return `<div class="f"><label for="${f.k}">${f.l}</label>${c}</div>${o.chips?`<div class="chips">${RATIOS.map(r=>`<button class="chip" data-r="${r}">${r}:1</button>`).join('')}</div>`:''}`};
+$('panels').innerHTML=P.map(([h,fs,note,x])=>`<div class="pn"><h3>${h}</h3>${fs.map(field).join('')}<p class="note">${note}</p>${x===1?`<details><summary>Work out ratio from tooth counts</summary>${[['t1','Motor pinion'],['t2','Bevel gear'],['t3','Bevel small gear'],['t4','Spur gear'],['t5','Spur small gear'],['t6','Sector gear']].map(([k,l])=>field(N(k,l,'teeth',{step:1,min:5,max:80}))).join('')}<p class="note">Ratio = (bevel ÷ pinion) × (spur ÷ bevel small) × (sector ÷ spur small) = <b id="o-teeth"></b>. Sample counts.</p><button id="useT">Use nearest (13, 16 or 18:1)</button></details>`:''}${x===3?'<label class="ck"><input type="checkbox" id="preAuto"> Pre-engagement follows the whole setup (auto). Untick to set it by hand.</label><label class="ck"><input type="checkbox" id="optT"> Let the slider and Optimise set pre-engagement and AOE pad. Off keeps your own values.</label>':''}${x===2?`<div class="acts" style="margin-top:10px"><button class="pri" id="cal">Calibrate</button><button id="uncal">Clear</button></div>`:''}</div>`).join('');
+
+function fill(){document.querySelectorAll('[data-k]').forEach(e=>{e.value=String(s[e.dataset.k])})}
+const r0=x=>Math.round(x),r1=x=>(Math.round(x*10)/10).toFixed(1);
+const txt=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+let cur,ot;
+function lock(){const M=mos(),b=$('brake'),p=$('pc'),r=$('rof');
+ if(M.br!=='adj')s.brake=M.br==='none'?'off':'strong';
+ if(M.pc==='none')s.pc=0;else if(M.pc==='levels')s.pc=Math.min(90,Math.round(s.pc/30)*30);
+ if(!M.rof)s.rof=100;else s.rof=Math.max(s.rof,M.rof);
+ b.disabled=M.br!=='adj';p.disabled=M.pc==='none';p.step=M.pc==='levels'?30:10;r.disabled=!M.rof||s.rofAuto!==false;r.min=M.rof||30;$('rofAuto').disabled=!M.rof;$('rofAuto').closest('label').style.display=M.rof?'':'none';
+ {const pe=$('pre');pe.disabled=s.preAuto!==false;pe.classList.remove('bad')}$('port').disabled=s.portAuto!==false;
+ for(const e of [b,p,r]){const l=e.closest('.f').querySelector('label');l.dataset.base??=l.textContent;l.textContent=l.dataset.base+(e===r&&M.rof&&e.disabled?' (auto: matched to battery, motor and gears)':e===r&&!M.rof?' (fixed by your MOSFET: full speed)':e.disabled?' (locked: your MOSFET can\'t change this)':'')}
+ b.value=s.brake;p.value=s.pc;r.value=s.rof;
+ const L={none:'none',fixed:'always on',adj:'adjustable'},P={none:'none',levels:'set levels (shown as 30, 60, 90%)',free:'adjustable'};
+ $('caps').innerHTML=`<li><b>Active brake:</b> ${L[M.br]}</li><li><b>Pre-cocking:</b> ${P[M.pc]}</li><li><b>ROF limit:</b> ${M.rof?'down to '+M.rof+'%':'not available'}</li><li><b>Set by:</b> ${M.via}</li>${M.note?`<li>${M.note}</li>`:''}${M.ok?`<li><b>From the listing title:</b> ${M.ok}</li><li><b>Guessed, not in title:</b> ${M.gu}. Locked settings follow the guess; change the MOSFET to “Other fully programmable” if yours can do more.</li><li lang="zh">${M.t}</li>`:''}${M.kw?`<li><b>Taobao listing words:</b> ${M.kw}</li>`:''}${M.src?`<li><a href="${M.src}">Seller page</a></li>`:''}`}
+function update(){
+ txt('applied','');lock();if(mos().rof&&s.rofAuto!==false){s.rof=recRof(s,calc({...s,rof:100}));$('rof').value=s.rof;const v=$('v-rof');if(v)v.textContent=s.rof+'%'}if(s.portAuto!==false){s.port=autoPort(s);$('port').value=s.port}const c=cur=calc(s);rofX(c);cylX(c);cylT();engX(c);if(s.preAuto!==false){s.pre=c.pre;$('pre').value=c.pre}const _u=0,lim=s.cap-1;
+ const status=c.fps>=s.cap?'block':c.fps>lim?'warn':'ok';
+ txt('o-mass',(c.m*1000).toFixed(3)+' g');txt('o-lim',r0(lim)+' fps');
+ txt('o-vc',r1(c.Vc/1000)+' cc');txt('o-seff',r1(c.sEff)+' mm');txt('o-vb',r1(c.Vb/1000)+' cc');txt('o-ratio',c.r.toFixed(2)+':1');{const hw=.3*(1-.5*s.w/100),Ab=c.Vb/s.bl;txt('o-ideal',r0(c.Vc/((1.7+hw)*Ab))+'–'+r0(c.Vc/((1.7-hw)*Ab))+' mm')}
+ txt('o-rpm',(c.rpm/1000).toFixed(1)+'k rpm');txt('o-rrpm',(s.kv*s.volt/1000).toFixed(1)+'k rpm');txt('o-amp',r0(c.amps)+' A');{const m=mot();$('o-mot').innerHTML=m.note+(m.src?` <a href="${m.src}">Seller page</a>.`:'')}txt('o-raw',r1(c.rpsRaw)+' rps');txt('o-chase',r1(c.chaseRps)+' rps');
+ txt('o-comp',r0(c.comp)+'°');txt('o-post',r0(c.post)+'°');txt('o-pad',r1(c.padSug)+' mm');txt('o-res',r1(c.aoeRes)+'°');
+ txt('o-rps',r1(c.rps)+' rps');txt('o-trig',r0(c.trig)+' ms');txt('o-over',r0(c.over)+'°');txt('o-cal','× '+s.cal.toFixed(3));
+ txt('o-teeth',(s.t2/s.t1*s.t4/s.t3*s.t6/s.t5).toFixed(2)+':1');
+ txt('v-pc',s.pc+'%');txt('v-rof',s.rof+'%');
+ document.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('on',+b.dataset.r===s.ratio));
+ $('st').className='st '+status;
+ txt('stt',status==='block'?'Blocked: at or over your '+s.cap+' FPS cap':status==='warn'?'Inside your safety margin: '+r0(s.cap-c.fps)+' fps below the cap':'Under the cap with '+r0(s.cap-c.fps)+' fps to spare');
+ $('fps').className='big '+(status==='block'?'block':'');$('fps').innerHTML='≈'+r0(c.fps)+'<small>fps</small>';
+ const top=s.cap*1.2;$('mi').style.width=cl(c.fps/top*100,0,100)+'%';$('mi').style.background=status==='block'?'#e8251a':status==='warn'?'#f2b24a':'#f4f6f7';$('mb').style.left=(s.cap/top*100)+'%';txt('mcap',s.cap+' fps cap');
+ const FG=[['Energy ≈',c.E.toFixed(2)+' J'],['Range ≈',r0(c.range)+' m'],['Straightness ≈',r0(c.straight)+'/100'],['Consistency ≈',r0(c.cons)+' (±'+r1(c.spread)+'%)'],['ROF ≈',r1(c.rps)+' rps'],['Trigger ≈',r0(c.trig)+' ms'],['Motor ≈',(c.rpm/1000).toFixed(1)+'k rpm'],['Current ≈',r0(c.amps)+' A'],['Cyl:barrel',c.r.toFixed(2)+':1'],['Pre / post',r0(c.pre)+'° / '+r0(c.post)+'°'],['AOE left',r1(c.aoeRes)+'°'],['Brake, pre-cock',{strong:'Strong',soft:'Soft',off:'Off'}[s.brake]+', '+s.pc+'%']];
+ const fg=$('figs'),prev=[...fg.querySelectorAll('b')].map(b=>b.textContent);
+ fg.innerHTML=FG.map(([a,b],i)=>`<div>${a}<b class="${prev.length&&prev[i]!==b?'flash':''}">${b}</b></div>`).join('');
+ const F=[];
+ if(status==='block'){const ms=SPRS.filter(m=>calc({...s,spring:m}).fps<=lim).pop();F.push(['bad',ms?`Over the cap. Drop the spring to M${ms} or lower, or add cylinder porting, then re-chrono.`:'Over the cap even with an M70 spring. Add cylinder porting or check calibration.'])}
+ else if(status==='warn')F.push(['warn',`Mean FPS is inside your ${s.margin}% margin. Use the optimiser or a softer spring.`]);
+ if(status!=='block'&&c.fps*(1+c.spread/100)>=s.cap)F.push(['warn',`Hottest shots may reach ≈${r0(c.fps*(1+c.spread/100))} fps with this spread.`]);
+ if(c.r<1.2)F.push(['warn',`Under-volumed (${c.r.toFixed(2)}:1). Shorten the barrel toward ${r0(c.idealLo)}–${r0(c.idealHi)} mm or use a fuller cylinder.`]);
+ if(c.r>2.5)F.push(['warn',`Over-volumed (${c.r.toFixed(2)}:1). The piston slams; port the cylinder or lengthen the barrel.`]);
+ if(c.win<c.travel)F.push(['bad',`Piston chase: the sector comes back in ${r1(c.win)} ms, the piston needs ≈${r1(c.travel)} ms. Limit ROF to ${r1(c.chaseRps*.9)} rps or less.`]);
+ if(c.rps>s.feed+.05)F.push(['warn',`ROF ${r1(c.rps)} rps is above your gel feed rate of ${s.feed} rps: expect misfeeds.`]);
+ if(Math.abs(c.aoeRes)>4)F.push(['warn',`AOE is off by ${r1(c.aoeRes)}°. A ≈${r1(c.padSug)} mm pad, or removing the second piston tooth, protects the first tooth.`]);
+ if(s.preAuto===false&&c.pre<c.over*1.2){F.push(['bad',`Pre-engagement ${r0(c.pre)}° is too short for your setup: semi-auto overspin is ≈${r0(c.over)}°, so the sector grabs the piston after each shot. Use ≥${r0(c.preRec)}° or tick auto.`]);$('pre').classList.add('bad')}
+ else if(s.preAuto===false&&c.post<60){F.push(['bad',`Pre-engagement ${r0(c.pre)}° leaves only ${r0(c.post)}° post-engagement: too little time for the nozzle to feed. Use about ${r0(c.preRec)}° or tick auto.`]);$('pre').classList.add('bad')}
+ else if(c.over>c.pre&&c.pc===0)F.push(['warn',`Semi-auto overspin (≈${r0(c.over)}°) runs past the first tooth: the spring is left part-compressed. Turn active brake up.`]);
+ if(c.strain>1.3)F.push(['warn','Strong spring on fast gears: high motor and battery load. Consider a slower ratio.']);
+ if(s.cal<.8||s.cal>1.25)F.push(['warn',`Chrono calibration is scaling every estimate by ×${s.cal.toFixed(2)}. If that looks wrong, press Clear in Chrono calibration.`]);
+ if(!F.length)F.push(['ok','No problems found with this setup. Confirm with a chrono.']);
+ $('flags').innerHTML=F.map(([a,b])=>`<li class="${a}">${b}</li>`).join('');
+ $('mini').innerHTML=[['Status',status==='block'?'Blocked':status==='warn'?'Near cap':'Under cap',status==='block'?'r':status==='warn'?'a':''],['FPS ≈',r0(c.fps),status==='block'?'r':''],['Range ≈',r0(c.range)+' m'],['ROF ≈',r1(c.rps)+' rps'],['Straightness ≈',r0(c.straight)+'/100'],['Consistency ≈',r0(c.cons)+'/100'],['Cyl:barrel',c.r.toFixed(2)+':1'],['Motor ≈',(c.rpm/1000).toFixed(1)+'k rpm'],['Current ≈',r0(c.amps)+' A'],['Pre / post',r0(c.pre)+'° / '+r0(c.post)+'°'],['AOE left',r1(c.aoeRes)+'°'],['Brake',{strong:'Strong',soft:'Soft',off:'Off'}[s.brake]]].map(([a,b,k])=>`<div class="${k||''}">${a}<b>${b}</b></div>`).join('');
+ const tb=$('bar');tb.innerHTML=`<span class="${status==='block'?'r':''}">≈${r0(c.fps)} fps</span><span>${r1(c.rps)} rps</span><span>≈${r0(c.range)} m</span><span>${status==='block'?'Blocked':status==='warn'?'Near cap':'Under cap'}</span>`;
+ recs(c);sprT(lim);sprRead(c);draw();side(c);save();clearTimeout(ot);ot=setTimeout(opt,200);
+}
+let pS=null,why='',whyS=null;
+const TD=3.3/R*180/Math.PI;
+function engPlan(c){const ok=x=>x.win>=x.travel*1.15&&x.over*1.2<=Math.max(15,Math.floor((x.free-90)/5)*5)&&x.post>=60;
+ let need=null;for(let n=0;n<=5;n++){const x=calc({...s,teeth:n,preAuto:true});if(ok(x)){need={n,x};break}}
+ const feedReq=500/s.feed,open=c.post/360/c.rps*1000,dly=Math.max(0,(feedReq-open)*c.rps*360/1000),dSize=dly<5?null:dly<=15?'small (about 15°)':dly<=25?'medium (about 25°)':dly<=35?'large (about 35°)':'over';
+ const cyc=Math.max(0,c.travel*1.15-c.win);return {need,feedReq,open,dly,dSize,cyc}}
+function engX(c){const P=engPlan(c),M=mos(),L=[];
+ const early=c.win<c.travel*1.15,semi=c.over>c.pre;
+ if(P.need&&P.need.n>s.teeth)L.push(`<b>Early engagement risk.</b> ${early?`At ${r1(c.rps)} rps the sector's first tooth comes back in ${r1(c.win)} ms, but the piston needs ≈${r1(c.travel)} ms (plus 15% margin) to return.`:''}${semi?` Semi-auto overspin (≈${r0(c.over)}°) runs past the first tooth.`:''} <b>Grind ${P.need.n} ${P.need.n===1?'tooth':'teeth'} in total</b>: the first sector tooth${P.need.n>1?'/teeth':''} or the matching front piston tooth${P.need.n>1?'/teeth':''}. Each adds ≈${r1(TD)}° of free arc and shortens the stroke by 3.3 mm, so FPS drops to ≈${r0(P.need.x.fps)} (auto cylinder volume re-matches). <button data-teeth="${P.need.n}">Set ${P.need.n} removed</button>`);
+ else if(P.need&&P.need.n<s.teeth)L.push(`<b>Late engagement.</b> ${s.teeth} teeth removed, but ${P.need.n} ${P.need.n===1?'is':'are'} enough. The extra ${s.teeth-P.need.n} cost${s.teeth-P.need.n>1?'':'s'} ≈${r1((s.teeth-P.need.n)*3.3)} mm of stroke and makes the sector pick the piston up later in its turn. Use a piston or sector with fewer teeth ground. <button data-teeth="${P.need.n}">Set ${P.need.n} removed</button>`);
+ else if(P.need)L.push(`<b>Engagement OK with ${s.teeth} ${s.teeth===1?'tooth':'teeth'} removed.</b> Piston return window ${r1(c.win)} ms vs ≈${r1(c.travel)} ms needed; overspin ≈${r0(c.over)}° stops before the first tooth.`);
+ else L.push(`<b>Grinding alone can't fix engagement at ${r1(c.rps)} rps.</b> Lower the ROF${M.rof?' limit':' (slower gears or motor)'} or use a stronger brake.`);
+ if(Math.abs(c.aoeRes)>4)L.push(`<b>${c.aoeRes>0?'Late':'Early'} first contact from AOE (${r1(c.aoeRes)}° left).</b> ${c.aoeRes>0?`Add AOE pad to ≈${r1(c.padSug)} mm so the first sector tooth meets the piston tooth flat, not on its tip.`:'The AOE pad is too thick: thin it so the first tooth does not hit the piston early.'}`);
+ L.push(`<b>Delay for feeding:</b> the nozzle is open ≈${r1(P.open)} ms per shot; gels need about ${r1(P.feedReq)} ms at your ${s.feed} rps feed rate. ${P.dSize==='over'?`That is ≈${r0(P.dly)}° short, more than any sector delayer (tappet delay chip) covers: bring ROF down to about ${s.feed} rps first${M.rof?' (ROF limit)':' (slower gears or motor)'}, then re-check.`:P.dSize?`Fit a <b>${P.dSize}</b> sector delayer (tappet delay chip) to hold the nozzle back ≈${r0(P.dly)}° longer.`:'No sector delayer needed.'}`);
+ L.push(`<b>Electronic delay:</b> ${P.cyc>0?`the piston needs ≈${r1(P.cyc)} ms more between shots. ${M.rof?`Set the ROF limit to ${recRof(s,c)}% or lower (auto does this).`:`Your MOSFET has no ROF delay, so use slower gears or motor RPM, or grind teeth as above.`}`:'none needed between shots at this ROF.'} Brake: ${M.br==='none'?'your MOSFET has no active brake, so overspin is large; grinding is the main fix.':M.br==='fixed'?'always on (fixed).':'strong keeps overspin short and stops the sector before the first tooth.'}`);
+ $('o-engx').innerHTML=`<span class="h">Teeth to grind and delay</span>${L.map(t=>`<span class="t">${t}</span>`).join('')}`;
+ return P}
+function cylT(){const ceil=ceilW(),rows=PORTS.map(p=>{const c=calc({...s,port:p});const hot=c.fps*(1+c.spread/100);return {p,c,fits:c.fps<=ceil&&hot<s.cap-1,over:hot>=s.cap-1||c.fps>=s.cap}});
+ const fit=rows.filter(r=>r.fits),best=fit.length?fit.reduce((a,b)=>b.c.stab>a.c.stab+.01?b:a):null;
+ $('o-cylt').innerHTML=`<span class="h">Which cylinder volume is most stable with M${s.spring}, a ${s.bl} mm barrel and ${s.bb} mm ID</span><span class="scroll" style="display:block"><table class="cylt" style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Volume</th><th>Stability</th><th>FPS</th><th>Ratio</th><th>Str / con</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.p===s.port?'cur':''}"><td style="text-align:left">${cv(r.p)}${best&&r.p===best.p?' <b style="color:#2e9e5b">most stable</b>':''}${r.p===s.port?' (yours)':''}</td><td><b>${r0(r.c.stab)}</b></td><td class="${r.over?'bad':''}">${r0(r.c.fps)}${r.over?' over':''}</td><td>${r.c.r.toFixed(2)}</td><td>${r0(r.c.straight)} / ${r0(r.c.cons)}</td><td>${r.p===s.port||r.over?'':`<button data-port="${r.p}">Use</button>`}</td></tr>`).join('')}</tbody></table></span><span class="t">${best?`<b>${cv(best.p)}</b> is the most stable volume here: ratio ${best.c.r.toFixed(2)}:1 (target 1.7:1), straightness ${r0(best.c.straight)}, consistency ${r0(best.c.cons)}. ${best.p===s.port?'You are using it.':`You are on ${cv(s.port)}.`} Stability = average of straightness and consistency. Rows marked over break the ${s.cap} cap (hottest shot) and can't be used.${Math.abs(best.c.r-1.7)>.3?` For more stability, ${best.c.r<1.7?`shorten the barrel to about ${r0(best.c.idealLo)}–${r0(best.c.idealHi)} mm`:`lengthen the barrel to about ${r0(best.c.idealLo)}–${r0(best.c.idealHi)} mm`} for ${cv(best.p)}${s.spring>90?', or drop to a softer spring with a fuller cylinder':''}.`:''}`:`No volume keeps M${s.spring} under the cap with this barrel: use a softer spring or let Optimise choose.`}</span>`}
+function cylX(c){const Ab=Math.PI*(s.bb/2)**2,hw=.3*(1-.5*s.w/100),lo=c.Vc/((1.7+hw)*Ab),hi=c.Vc/((1.7-hw)*Ab),fit=s.bl>=lo-.5&&s.bl<=hi+.5;
+ $('o-cylx').innerHTML=`Cylinder volume <b>${cv(s.port)}</b> (${r1(c.Vc/1000)} cc) ${s.portAuto!==false?`picked for M${s.spring} and your ${s.bl} mm barrel: the volume closest to a 1.7:1 cylinder to barrel ratio that keeps this spring under ${r0(ceilW())} fps mean and ${s.cap} on the hottest shot`:'set by hand'}. With your ${s.bb} mm barrel ID it suits a <b>${r0(lo)}–${r0(hi)} mm</b> barrel; yours is ${s.bl} mm${fit?' (fits)':s.bl<lo?' (short: the cylinder over-volumes it)':' (long: the cylinder under-volumes it)'}.`}
+function rofX(c){const M=mos(),w=s.w/100,lf=c.rpm/(s.kv*s.volt),tF=s.feed*(1-.2*w),tC=c.chaseRps*(.95-.2*w),tgt=Math.min(tF,tC),hd=`${s.volt} V × ${s.kv} KV × load ${lf.toFixed(2)} ÷ 60 ÷ ${s.ratio}:1 = <b>${r1(c.rpsRaw)} rps</b> at full speed`;
+ let t;
+ if(!M.rof){const alt=[];for(const g of RATIOS)for(const v of [7.4,11.1,14.8]){const x=calc({...s,ratio:g,volt:v,rof:100});if(x.rpsRaw<=s.feed+.05)alt.push({g,v,x})}alt.sort((a,b)=>b.x.rpsRaw-a.x.rpsRaw);const a0=alt.find(a=>a.v===s.volt)||alt[0];
+  t=`Your MOSFET has no ROF limit, so it always runs full speed: ${hd}. ${c.rpsRaw>s.feed+.05?`That is above your ${s.feed} rps feed rate. ${a0?`${a0.g}:1 gears${a0.v!==s.volt?' on '+a0.v+' V':''} gives ≈${r1(a0.x.rpsRaw)} rps.`:'Even 18:1 on 7.4 V is above it: pick a slower motor.'}${mot().sl?' Or pick a slower Solink motor or V5 RPM; Optimise does this for you.':''}`:`That is within your ${s.feed} rps feed rate.`}`}
+ else t=`${hd}. ${s.rofAuto!==false?'Auto':'Recommended'} ROF limit = the lower of feed target ${r1(tF)} rps (feed ${s.feed} × ${(1-.2*w).toFixed(2)} for this slider) and piston chase margin ${r1(tC)} rps, so ${r1(Math.min(tgt,c.rpsRaw))} ÷ ${r1(c.rpsRaw)} → <b>${recRof(s,c)}%</b> (rounded down to 5%, MOSFET minimum ${M.rof}%). ${s.rofAuto===false&&s.rof!==recRof(s,c)?`You set ${s.rof}% by hand, giving ${r1(c.rps)} rps.`:`Result ≈ ${r1(c.rps)} rps.`}`;
+ $('o-rofx').innerHTML=t}
+function sprRead(c){const q=pS!=null&&pS!==s.spring?calc({...s,spring:pS}):null,hot=x=>x.fps*(1+x.spread/100);
+ const d=(a,b,u,dp,good)=>{if(!q)return'';const x=a-b;if(Math.abs(x)<(dp?0.05:0.5))return'<i>same</i>';const g=good===0?'':(x>0)===(good>0)?'up':'dn';return`<i class="${g}">${x>0?'+':'−'}${dp?Math.abs(x).toFixed(1):Math.round(Math.abs(x))}${u}</i>`};
+ const st=c.fps>=s.cap?'Over the cap':hot(c)>=s.cap?'Hottest shots over the cap':'Under the cap';
+ const items=[['Mean FPS',r0(c.fps),d(c.fps,q?.fps,'',0,0)],['Hottest shot',r0(hot(c))+' fps',q?d(hot(c),hot(q),'',0,-1):''],['Range',r0(c.range)+' m',d(c.range,q?.range,' m',0,1)],['Straightness',r0(c.straight)+'/100',d(c.straight,q?.straight,'',0,1)],['Consistency',r0(c.cons)+'/100',d(c.cons,q?.cons,'',0,1)],['Shot spread','±'+r1(c.spread)+'%',d(c.spread,q?.spread,'%',1,-1)],['ROF',r1(c.rps)+' rps',d(c.rps,q?.rps,'',1,0)],['Trigger',r0(c.trig)+' ms',d(c.trig,q?.trig,' ms',0,-1)],['Current',r0(c.amps)+' A',d(c.amps,q?.amps,' A',0,-1)],['Piston chase from',r1(c.chaseRps)+' rps',d(c.chaseRps,q?.chaseRps,'',1,1)],['Motor load',r0(c.strain*100)+'%',d(c.strain*100,q?.strain*100,'%',0,-1)]];
+ const lower=SPRS.filter(m=>m<s.spring).slice(-1)[0],L=lower?calc({...s,spring:lower}):null;
+ let tip=L?`Dropping to M${lower} with these parts: ≈${r0(L.fps)} fps, ${r0(L.range)} m (${L.range>=c.range?'+':'−'}${r1(Math.abs(L.range-c.range))} m), consistency ${r0(L.cons)} (${L.cons>=c.cons?'+':'−'}${Math.abs(r0(L.cons-c.cons))}), ${r0(L.amps)} A. Lower springs load the gears, motor and battery less and drift less as they warm up, which is why many players run M70 to M95 for stability.`:'M70 is the softest spring in the list: lowest load and drift, shortest range.';
+ const o=res[0];if(o&&o.t.spring!==s.spring)tip+=` Optimise picks M${o.t.spring} at this slider position; see “Why this spring” under the optimiser.`;
+ $('sprread').innerHTML=`<span class="h">M${s.spring} readings with your parts${q?` <span style="font-weight:400;color:var(--mute)">(changes from M${pS})</span>`:''}: ${st}</span><span class="g">${items.map(([a,b,x])=>`<div>${a}<b>${b}${x}</b></div>`).join('')}</span><span class="t">${tip}</span>`}
+function sprWhy(o,fine,w,ceil){if(!o){why='';whyS=null;return}
+ const S=o.t.spring,best=new Map();for(const f of fine){const b=best.get(f.t.spring);if(!b||f.score>b.score)best.set(f.t.spring,f)}
+ const rw=r0((1-.8*w)/((1-.8*w)+(.15+.65*w))*100),hot=x=>x.fps*(1+x.spread/100),L=[];
+ const up=SPRS.find(m=>m>S),dn=[...SPRS].reverse().find(m=>m<S);
+ if(up){const same=calc({...o.t,spring:up}),bu=best.get(up);
+  if(same.fps>ceil||hot(same)>=s.cap)L.push(`<b>Not M${up} or stronger:</b> with the same parts M${up} gives ≈${r0(same.fps)} fps mean and ≈${r0(hot(same))} fps on the hottest shots, past ${same.fps>ceil?`this slider's ${r0(ceil)} fps ceiling`:`the ${s.cap} cap`}.${bu?` Its best fit needs a ${cv(bu.t.port)} cylinder and a ${bu.t.bl} mm barrel, giving ${r0(bu.c.range)} m and stability ${r0(bu.c.stab)}, which scores lower.`:' No barrel or porting choice brings it under.'}`);
+  else if(bu)L.push(`<b>Not M${up}:</b> it would change range by ${r1(bu.c.range-o.c.range)} m but stability ${r0(bu.c.stab)} vs ${r0(o.c.stab)}, and ≈${r0(bu.c.amps)} A vs ${r0(o.c.amps)} A, which scores lower at this slider position.`)}
+ else L.push('<b>M150 is the strongest spring in the list.</b>');
+ if(dn){const bd=best.get(dn)||{c:calc({...o.t,spring:dn})};L.push(r0(bd.c.stab)>r0(o.c.stab)?`<b>Not M${dn} or softer:</b> M${dn} is steadier (stability ${r0(bd.c.stab)} vs ${r0(o.c.stab)}, ≈${r0(bd.c.amps)} A vs ${r0(o.c.amps)} A) but reaches ≈${r1(bd.c.range)} m instead of ${r1(o.c.range)} m. ${w>.65?'Even leaning to stability, the range loss outweighs the small stability gain.':'Move the slider toward Stability to favour softer springs.'}`:`<b>Not M${dn} or softer:</b> with this slider's best parts for it, M${dn} is no steadier (stability ${r0(bd.c.stab)} vs ${r0(o.c.stab)}) and reaches ≈${r1(bd.c.range)} m instead of ${r1(o.c.range)} m, so it gives up range for nothing.`)}
+ else L.push('<b>M70 is the softest spring in the list.</b>');
+ const rank=[...best.values()].sort((a,b)=>b.score-a.score).slice(0,4).map(f=>`M${f.t.spring} ${r0(f.score*100)}`).join(', ');
+ why=`<b>Why M${S}:</b> at this slider position the score weighs range about ${rw}% and stability (straightness plus consistency) about ${100-rw}%. M${S} gives ≈${r0(o.c.fps)} fps (hottest ≈${r0(hot(o.c))}), ${r0(o.c.range)} m and stability ${r0(o.c.stab)}, the best balance that stays under the cap.<ul>${L.map(t=>`<li>${t}</li>`).join('')}<li><b>Stronger is not steadier:</b> each spring step above M80 costs stability: faster gels deform and curve more, and spring fatigue, piston slam and motor load spread the shots. Straight flight comes from a lower spring with the cylinder volume matched to the barrel length (about 1.7:1), while range gains flatten out because gel drag rises fast with speed.</li><li>Best score per spring: ${rank}.</li></ul>`;whyS=S}
+function sprT(lim){$('spr').tBodies[0].innerHTML=SPRS.map(m=>{const c=calc({...s,spring:m}),f=sfps(m),st=c.fps>=s.cap?'Blocked':c.fps*(1+c.spread/100)>=s.cap?'Hot shots over':'OK';return`<tr class="${isExt(m)?'ext':''}${m===s.spring?' cur':''}"><td>M${m}${m===s.spring?' (yours)':''}</td><td>${Math.round(f)}</td><td>${(.5*.0002*(f*.3048)**2).toFixed(2)} J</td><td>${Math.round(sk(m))}</td><td>${r0(c.fps)}</td><td>${r0(c.fps*(1+c.spread/100))}</td><td>${r0(c.range)} m</td><td>${r0(c.cons)}</td><td>${r1(c.rps)} rps</td><td>${r0(c.amps)} A</td><td class="${st==='Blocked'?'bad':''}">${st}</td><td>${m===s.spring?'':`<button data-sp="${m}">Use M${m}</button>`}</td></tr>`}).join('');lbl('spr')}
+function recs(c){
+ const rof=recRof(s,c),t0=12+(c.pre+c.comp)/360/(c.rpsRaw*rof/100)*1000,t3=12+c.comp*.7/360/(c.rpsRaw*rof/100)*1000;
+ const M=mos(),lim2=Math.min(s.feed,c.chaseRps*.9),gr=RATIOS.find(g=>calc({...s,ratio:g,rof:100}).rpsRaw<=lim2);
+ const R=[['Active brake',M.br==='none'?'Not on this MOSFET':M.br==='fixed'?'On (fixed)':brFor(M,s.w/100)==='strong'?'Strong':'Soft',M.br==='none'?`Expect overspin of ≈${r0(c.rps*3)}° in semi. A MOSFET with active brake is the biggest stability upgrade here.`:`Stops the sector at the same point every shot. Without it, overspin of ≈${r0(c.rps*3)}° at this ROF can pass the ${r0(c.pre)}° pre-engagement.`],
+ M.pc==='none'?['Pre-cocking','Not on this MOSFET','The spring always rests relaxed between shots, which is good for consistency. Trigger response relies on motor speed alone.']:['Pre-cocking','Off, or 30% at most',`Off keeps the spring relaxed so FPS does not drift. 30% cuts trigger response from ≈${r0(t0)} ms to ≈${r0(t3)} ms but holds the spring part-compressed between shots.`],
+ M.rof?['ROF limit',rof+'%',`Gives ≈${r1(c.rpsRaw*rof/100)} rps: under your ${s.feed} rps feed rate and under the ≈${r1(c.chaseRps)} rps piston chase point.`]:['ROF limit','Not on this MOSFET',gr?`Set speed with gears instead: a ${gr}:1 ratio gives ≈${r1(calc({...s,ratio:gr,rof:100}).rpsRaw)} rps, under your feed rate and the piston chase point.`:`Even ${RATIOS[RATIOS.length-1]}:1 gears run faster than ≈${r1(lim2)} rps. Use a lower voltage or a MOSFET with ROF control.`],
+ ['Trigger response','Standard',`A short trigger travel or high sensitivity setting is fine, but keep debounce on so a light touch cannot fire a double.`],
+ ['Fire mode','Semi or 2-round burst','Full-auto above the feed rate wastes gels and spreads FPS as gels break in the barrel.'],
+ ['Battery',s.volt===11.1?'Keep 3S':s.volt>11.1?'Drop to 3S':'Move up to 3S',s.volt<11.1?`2S gives the motor only two thirds of its speed and torque, which can stall on M110 and up. Use 3S and set speed with ${M.rof?'the ROF limit':'motor RPM or gears'}.`:s.volt>11.1?'4S raises speed past what gels can feed and adds heat.':`3S suits this motor. Set speed with ${M.rof?'the ROF limit':'motor RPM or gears'}, not a lower voltage. Keep low-voltage cutoff on.`],
+ ['Motor',c.br?'Brushed: keep it, or go Solink':(mot().prog?'Set to '+r0(s.kv*11.1/1000)+'k rpm':mot().n),c.br?`About ${r0(c.amps)} A in full auto. Brushed motors spin up slower (≈${r0(c.trig)} ms trigger) and slow down as the battery drains, which spreads ROF.`:`Loaded ≈${(c.rpm/1000).toFixed(1)}k rpm, about ${r0(c.amps)} A in full auto. ${M.rof?'':'With no ROF limit on this MOSFET, a lower-RPM Solink is the way to slow it down on 3S.'}`]];
+ $('recs').innerHTML=R.map(([a,b,p])=>`<div class="pn"><h3 style="margin:0">${a}</h3><b>${b}</b><p>${p}</p></div>`).join('');
+}
+function side(c){
+ const hw=.3*(1-.5*s.w/100),Ab=c.Vb/s.bl,mx=Math.max(c.Vc,c.Vb)*1.1,tl=c.Vc/((1.7-hw)*Ab),th=c.Vc/((1.7+hw)*Ab);
+ $('vol').innerHTML=`<div class="br2"><span class="n">Cylinder</span><div class="t"><i style="width:${c.Vc/mx*100}%"></i></div><span class="v">${r1(c.Vc/1000)} cc</span></div>`+
+  `<div class="br2"><span class="n">Barrel</span><div class="t"><i style="width:${c.Vb/mx*100}%;background:#9aa5af"></i></div><span class="v">${r1(c.Vb/1000)} cc</span></div>`+
+  `<p class="vnote">${cv(s.port)} cylinder, ${s.bl} mm × ${s.bb} mm barrel: ratio ${c.r.toFixed(2)}:1. For this slider position the barrel should be ${r0(th)}–${r0(tl)} mm${s.bl<th||s.bl>tl?' (yours is outside it)':' (yours fits)'}.</p>`;
+ const rows=RATIOS.map(g=>{const t={...s,ratio:g},k=calc(t);return{g,k}}),top=Math.max(...rows.map(o=>Math.max(o.k.rpsRaw,o.k.chaseRps)))*1.05;
+ $('gr').innerHTML=rows.map(({g,k})=>`<div class="br2 ${g===s.ratio?'cur':''}"><span class="n">${g}:1${g===s.ratio?' (yours)':''}</span><div class="t"><i style="width:${k.rps/top*100}%;background:${k.rps>s.feed+.05||k.win<k.travel?'#f2b24a':'#f4f6f7'}"></i><b style="left:${s.feed/top*100}%"></b></div><span class="v">${r1(k.rps)} rps</span></div>`).join('')+
+  `<p class="vnote">Bars show ROF with your motor, battery, spring and ${mos().rof?'ROF limit of '+s.rof+'%':'no ROF limit'}; the red line is your ${s.feed} rps gel feed rate. Amber means over the feed rate or piston chase.</p>`}
+const lbl=id=>{const t=$(id),hd=[...t.tHead.rows[0].cells].map(c=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>{if(hd[i])c.dataset.l=hd[i]})};
+const sv=$('dial');
+function draw(){const c=cur;if(!c)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
+ const cx=W/2,cy=H/2,rad=Math.min(W/2-58,H/2-30),Pt=(r,a)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
+ const arc=(r,a0,a1,col,w,x='')=>{if(a1-a0<.5)return'';a1=Math.min(a1,a0+359.5);const[p,q]=Pt(r,a0),[u,v]=Pt(r,a1);return`<path d="M${p} ${q}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${u} ${v}" fill="none" stroke="${col}" stroke-width="${w}" ${x}/>`};
+ const rel=c.pre+c.comp,chase=c.win<c.travel;let h='';
+ h+=arc(rad,0,c.pre,'#6b7680',14)+arc(rad,c.pre,rel,'#fff',14)+arc(rad+12,c.pre,rel,'#fff',7,'stroke-dasharray="3 4"')+arc(rad,rel,360,'#3a4148',14);
+ h+=arc(rad-22,rel,rel+c.need,chase?'#e8251a':'#9aa5af',6,'stroke-linecap="round"');
+ h+=arc(rad-38,0,c.over,c.over>c.pre?'#e8251a':'#6b7680',4,'stroke-dasharray="2 4"');
+ if(c.pc>0){const[a,b]=Pt(rad,c.pre+c.comp*c.pc);h+=`<circle cx="${a}" cy="${b}" r="7" fill="#e8251a" stroke="#0b0d0f" stroke-width="2"/>`}
+ const lab=(a,t)=>{const[x,y]=Pt(rad+26,a);const an=Math.abs(x-cx)<8?'middle':x>cx?'start':'end';return`<text x="${x}" y="${y+5}" text-anchor="${an}" fill="#c3cbd2" font-size="13" style="paint-order:stroke;stroke:#0b0d0f;stroke-width:4px">${t}</text>`};
+ h+=lab(0,'Stop')+lab(rel,'Release');if(c.pc>0)h+=lab(c.pre+c.comp*c.pc,'Pre-cock');
+ h+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#f4f6f7" font-size="26" font-weight="700">${r1(c.rps)} rps</text><text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#9aa5af" font-size="13">window ${r1(c.win)} ms</text><text x="${cx}" y="${cy+34}" text-anchor="middle" fill="${chase?'#e8251a':'#9aa5af'}" font-size="13">piston ${r1(c.travel)} ms</text>`;
+ sv.innerHTML=h}
+const ro=new ResizeObserver(draw);ro.observe($('dialbox'));
+
+let res=[],diag='';
+function opt(){
+ const w=s.w/100,M=mos(),lim=s.cap-1,pad=s.optT?Math.round(Math.max(0,s.aoe*Math.PI/180*R)*2)/2:s.pad,out=[],hw=.3*(1-.5*w);
+ const Ab=Math.PI*(s.bb/2)**2,se=Math.max(10,s.stroke-pad-s.teeth*3.3),Ac=Math.PI*(s.bore/2)**2;
+ $('ptab').tBodies[0].innerHTML=PORTS.map(p=>{const Vc=Ac*se*(1-p/100),b=Vc/(1.7*Ab),lo=Vc/((1.7+hw)*Ab),hi=Vc/((1.7-hw)*Ab),bl=Math.min(s.maxbl,Math.max(80,Math.round(b/5)*5)),sp=SPRS.filter(m=>{const t={...s,port:p,spring:m,bl};t.rof=recRof(t,calc({...t,rof:100}),w);const c=calc(t);return c.fps<=lim-20*w&&c.fps*(1+c.spread/100)<s.cap-1}).pop();return`<tr class="${p===s.port?'cur':''}"><td>${cv(p)}</td><td>${r1(Vc/1000)} cc</td><td>${r0(b)} mm${b>s.maxbl?' (too long)':''}</td><td>${r0(lo)}–${r0(hi)} mm</td><td>${sp?'M'+sp+(sp===s.spring?' (yours)':''):'none'}</td></tr>`}).join('');
+ txt('wl',w<.35?'Leaning to range':w>.65?'Leaning to stability':'Balanced');
+ txt('wn',`Ratio target ${(1.7-hw).toFixed(2)} to ${(1.7+hw).toFixed(2)}:1. Mean FPS ceiling ${r0(lim-20*w)} fps, and hottest shots under ${s.cap}. Brake ${brFor(M,w)}, ${s.optT?'AOE pad '+r1(pad)+' mm and pre-engagement set by the slider':'your own AOE pad and pre-engagement kept'}, no pre-cock${mot().sl?', motor RPM picked for this balance':''}${M.rof?', ROF limit set for feed and piston margin':', no ROF control so gears set the speed'}.`);
+ const BL=[];for(let b=Math.min(150,Math.floor(s.maxbl/10)*10);b<=s.maxbl;b+=10)BL.push(b);if(!BL.length)BL.push(s.maxbl);
+ let relaxed=false,lo=null;
+ for(let pass=0;pass<2&&!out.length;pass++){relaxed=pass===1;
+ for(const sp of SPRS)for(const bl of BL)for(const port of s.portAuto!==false?[0]:PORTS)for(const teeth of relaxed?[0,1,2,3]:s.optT?[0,1]:[s.teeth])for(const ratio of RATIOS){
+  const t={...s,spring:sp,bl,port,teeth,ratio,pad,brake:brFor(M,w),pc:0,rof:100,pre:s.optT?25:s.pre,...(mot().sl?{motor:'sl-lp35',kv:3153}:{})};t.rof=recRof(t,calc(t),w);if(s.portAuto!==false)t.port=autoPort(t,lim-20*w);const c=calc(t);
+  if(!lo||c.fps<lo.c.fps)lo={t,c};
+  if(relaxed?c.fps>=s.cap-1:(c.fps>lim-20*w||c.fps*(1+c.spread/100)>=s.cap-1))continue;out.push({t,c})}}
+ diag=out.length?(relaxed?`Only fits with removed piston teeth (short-stroking); the usual search found nothing under ${s.cap} fps.`:''):(lo?`Even the lowest-power option (M${lo.t.spring}, ${cv(lo.t.port)} cylinder, ${lo.t.teeth} teeth removed) gives ≈${r0(lo.c.fps)} fps, at or over the cap. `+[s.cal>1.05?`Calibration ×${s.cal.toFixed(2)} raises every estimate: Clear it if the chrono reading was wrong.`:'',s.gel<7?`A ${s.gel} mm gel is light, so it flies faster.`:'',s.bore>24.5?`A ${s.bore} mm cylinder bore holds more air than a standard V2 (23.75 mm).`:'',s.cap<200?`Your cap is set to ${s.cap} fps.`:''].filter(Boolean).join(' '):`Longest barrel that fits (${s.maxbl} mm) leaves no barrel to try.`);
+ const rM=Math.max(1,...out.map(o=>o.c.range));for(const o of out)o.score=(1-.8*w)*o.c.range/rM+(.15+.65*w)*o.c.stab/100-w*.5*Math.abs(Math.log(o.c.r/1.7));
+ out.sort((a,b)=>b.score-a.score);
+ const m0=mot(),mc=m0.sl?MOT.filter(m=>m.sl&&!m.prog).map(m=>({motor:m.id,kv:Math.round(m.rpm/11.1)})):[{motor:s.motor,kv:s.kv}];
+ if(m0.sl)for(let r=25000;r<=46000;r+=1000)mc.push({motor:'sl-v5',kv:Math.round(r/11.1)});
+ const sc=(t,c)=>(1-.8*w)*c.range/rM+(.15+.65*w)*c.stab/100-w*.5*Math.abs(Math.log(c.r/1.7))-(mos().rof?w*.15:.1+.15*w)*Math.max(0,c.rpsRaw/s.feed-1)-w*.03*c.amps/20+(1-w)*.03*(1-c.trig/80)-(c.pre<c.over*1.5?w*.05:0);
+ const fine=[];for(const o of out.slice(0,15))for(const mm of mc)for(const pre of s.preAuto!==false?[s.pre]:s.optT?[15,20,25,30,35,40,45,50,55,60]:[s.pre]){const t={...o.t,...mm,pre,rof:100};t.rof=recRof(t,calc(t),w);if(s.portAuto!==false)t.port=autoPort(t,lim-20*w);const c=calc(t);
+  if(relaxed?c.fps>=s.cap-1:(c.fps>lim-20*w||c.fps*(1+c.spread/100)>=s.cap-1))continue;t.pre=c.pre;fine.push({t,c,score:sc(t,c)})}
+ out.length=0;out.push(...fine);
+ out.sort((a,b)=>b.score-a.score);const seen=new Set();res=[];
+ for(const o of out){const k=o.t.spring+'|'+o.t.bl+'|'+o.t.port+'|'+o.t.kv;if(seen.has(k))continue;seen.add(k);res.push(o);if(res.length===5)break}
+ const row=(n,t,c,i)=>`<tr class="${i<0?'cur':''}"><td>${n}</td><td>M${t.spring}</td><td>${t.bl} mm</td><td>${cv(t.port)}</td><td>${c.r.toFixed(2)}:1</td><td>${t.ratio}:1</td><td>${(t.kv*t.volt/1000).toFixed(1)}k</td><td>${t.pre}°</td><td>${t.rof}%</td><td>${r0(c.fps)}</td><td>${r0(c.range)} m</td><td>${r0(c.straight)} / ${r0(c.cons)}</td><td>${i<0?'':`<button data-i="${i}">Apply</button>`}</td></tr>`;
+ sprWhy(res[0],out,w,lim-20*w);$('why').innerHTML=why||(res.length?'':`<b>No spring fits.</b> ${diag}`);if(cur)sprRead(cur);
+ $('opt').tBodies[0].innerHTML=row('Current',s,cur,-1)+(res.length?res.map((o,i)=>row('Option '+(i+1),o.t,o.c,i)).join(''):`<tr><td colspan="13">No setup fits under ${s.cap} fps. ${diag}</td></tr>`);
+ lbl('opt');topSt();
+}
+const num=new Set(Object.keys(D).filter(k=>typeof D[k]==='number'));
+document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;if(k==='chrono'){s.chrono=e.target.value;return}
+ if(num.has(k)){const v=parseFloat(e.target.value);if(!isFinite(v))return;const g=RG[k];if(g&&(v<g[0]||v>g[1])){e.target.classList.add('bad');txt('applied',`${v} is outside ${g[0]}–${g[1]} for this input, so it was not used.`);return}e.target.classList.remove('bad');if(k==='spring'&&v!==s.spring)pS=s.spring;s[k]=v}else s[k]=e.target.value;
+ if(k==='motor'){const m=mot();if(m.rpm){s.kv=Math.round(m.rpm/11.1)}$('kv').value=s.kv;update();opt();return}
+ if(k==='w'){opt();if(s.follow&&res[0])applyO(res[0]);else update();return}
+ update();if(k==='mos')opt()});
+const KEYS=['spring','bl','port','teeth','ratio','motor','kv','pre','pad','brake','pc','rof'];
+function recsTop(){const c=cur,o=res[0],L=[],pc=x=>r0((1-x)*100)+'%';
+ if(c.fps>=s.cap)L.push(`<b>Over the ${s.cap} cap.</b> Press Optimise to bring it back under.`);
+ else if(c.fps<s.cap*.85)L.push(`<b>≈${r0(s.cap-c.fps)} fps below the cap.</b> ${o?`Optimise reaches ≈${r0(o.c.fps)} fps (≈${r0(o.c.range)} m) with your parts at this slider position.`:'No setup reaches the cap with these parts; see the items below.'}`);
+ if(o&&whyS&&o.t.spring!==s.spring)L.push(`Optimise picks <b>M${o.t.spring}</b> over your M${s.spring}: see “Why this spring” under the optimiser table.`);
+ {const P=engPlan(c);if(P.need&&P.need.n!==s.teeth)L.push(`${P.need.n>s.teeth?'Early':'Late'} engagement: grind ${P.need.n} ${P.need.n===1?'tooth':'teeth'} in total (now ${s.teeth}). See “Teeth to grind and delay” in Sector timing.`);else if(!P.need)L.push('Engagement: grinding alone cannot stop piston chase at this ROF; lower the ROF.');if(P.dSize==='over')L.push('Gels have too little time to feed at this ROF; lower ROF before adding a sector delayer.');else if(P.dSize)L.push(`Fit a ${P.dSize} sector delayer so gels have time to feed.`)}
+ if(diag)L.unshift(`<b>${o?'Note:':'No setup fits.'}</b> ${diag}`);
+ if(s.cal<.85||s.cal>1.15)L.push(`Chrono calibration scales everything by ×${s.cal.toFixed(2)}. If that reading was wrong, press Clear in Chrono calibration.`);
+ if(c.fVol<.92)L.push(`Cylinder to barrel ratio ${c.r.toFixed(2)}:1 loses about ${pc(c.fVol)} of the energy. A ${r0(c.idealLo)}–${r0(c.idealHi)} mm barrel suits this cylinder.`);
+ if(c.fs<.95)L.push(`Effective stroke is ${r1(c.sEff)} of ${s.stroke} mm (AOE pad ${s.pad} mm, ${s.teeth} piston teeth removed): about ${pc(c.fs)} less energy.`);
+ if(s.port>0&&c.fp<.85)L.push(`A ${cv(s.port)} cylinder (${s.port}% ported) removes about ${pc(c.fp)} of the energy.`);
+ if(s.seal!=='good')L.push(`Air seal set to ${s.seal==='poor'?'poor':'average'}: about ${pc(c.fSeal)} lost. Sealing the nozzle, cylinder head and piston head brings it back.`);
+ const odd=[[s.bore<22||s.bore>25.5,`Cylinder bore ${s.bore} mm is unusual for V2 (about 23.75–24 mm).`],[s.stroke<40||s.stroke>56,`Piston stroke ${s.stroke} mm is unusual for V2 (about 50 mm).`],[s.bb<7||s.bb>9,`Inner barrel bore ${s.bb} mm is unusual for gels (about 7.2–8.5 mm).`],[s.gel<6.5||s.gel>8.5,`Gel diameter ${s.gel} mm is unusual (about 7–8 mm).`],[s.teeth>2,`${s.teeth} piston teeth removed shortens the stroke a lot.`]];
+ for(const[x,t]of odd)if(x)L.push(t+' Check this input.');
+ if(c.rps>s.feed+.05)L.push(`ROF ${r1(c.rps)} rps is above your ${s.feed} rps feed rate. ${mos().rof?'Lower the ROF limit or let Optimise set it.':'Pick a slower motor or gears, or let Optimise do it.'}`);
+ if(!L.length)L.push('Nothing to fix: this setup is close to the cap and stable. Use the slider to trade range for stability.');
+ $('reclist').innerHTML=L.map(t=>`<li>${t}</li>`).join('')}
+function topSt(){recsTop();const o=res[0],c=cur;if(!c)return;const w=s.w/100,lbl=w<.35?'leaning to range':w>.65?'leaning to stability':'balanced';
+ const st=c.fps>=s.cap?'block':'';const d=o?KEYS.filter(k=>s[k]!==o.t[k]):[];
+ $('tops').className='in tops '+(st||(o&&d.length?'diff':'ok'));
+ $('topst').textContent=`Slider ${s.w}% (${lbl}). Yours: ≈${r0(c.fps)} fps ${st?'BLOCKED':'under '+s.cap}${s.cal!==1?' (calibrated ×'+s.cal.toFixed(2)+')':''}, consistency ${r0(c.cons)}, ${r1(c.rps)} rps. `+(o?(d.length?`Best for this slider: M${o.t.spring}, ${o.t.bl} mm, ${o.t.ratio}:1, ${(o.t.kv*o.t.volt/1000).toFixed(1)}k rpm, ≈${r0(o.c.fps)} fps, consistency ${r0(o.c.cons)}. ${d.length} setting${d.length>1?'s':''} differ.`:'Your setup matches the best for this slider.'):'No setup fits under the cap.');
+ document.querySelectorAll('.optbtn').forEach(b=>{b.disabled=!o||!d.length;b.textContent=!o?'No setup fits under the cap':d.length?`Optimise: apply best setup (${d.length} change${d.length>1?'s':''})`:'Optimised for this slider position'})}
+const applyO=o=>{const ch=[];if(o.t.spring!==s.spring)pS=s.spring;for(const k of KEYS){if(s[k]!==o.t[k])ch.push(k);s[k]=o.t[k]}const f0=cur?cur.fps:0;fill();update();opt();
+ for(const k of ch){const e=$(k);if(e){e.classList.remove('chg');void e.offsetWidth;e.classList.add('chg')}}
+ if(ch.length){const o2=document.querySelector('.out');o2.classList.remove('chg');void o2.offsetWidth;o2.classList.add('chg')}
+ txt('applied',ch.length?'Slider applied: '+ch.map(k=>({spring:'spring',bl:'barrel',port:'cylinder volume',ratio:'gears',teeth:'piston teeth',motor:'motor',kv:'motor rpm',pre:'pre-engagement',pad:'AOE pad',brake:'brake',pc:'pre-cock',rof:'ROF limit'})[k]).join(', ')+' changed':'Slider: setup already matches')};
+document.addEventListener('change',e=>{if(e.target.id==='portAuto'){s.portAuto=e.target.checked;update();opt();return}
+ if(e.target.id==='rofAuto'){s.rofAuto=e.target.checked;update();opt();return}
+ if(e.target.id==='preAuto'){s.preAuto=e.target.checked;update();opt();if(s.follow&&res[0])applyO(res[0]);return}
+ if(e.target.id==='optT'){s.optT=e.target.checked;save();opt();if(s.follow&&res[0])applyO(res[0]);return}
+ if(e.target.id==='follow'){s.follow=e.target.checked;save();if(s.follow&&res[0])applyO(res[0]);else topSt()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.port!==undefined){s.port=+b.dataset.port;if(s.portAuto!==false){s.portAuto=false;$('portAuto').checked=false}fill();update();opt();const e2=$('port');e2.classList.remove('chg');void e2.offsetWidth;e2.classList.add('chg');return}
+ if(b.dataset.teeth!==undefined){s.teeth=+b.dataset.teeth;fill();update();opt();const e2=$('teeth');e2.classList.remove('chg');void e2.offsetWidth;e2.classList.add('chg');return}
+ if(b.dataset.sp){pS=s.spring;s.spring=+b.dataset.sp;fill();update();const e2=$('spring');e2.classList.remove('chg');void e2.offsetWidth;e2.classList.add('chg');e2.scrollIntoView({block:'center',behavior:'smooth'});return}
+ if(b.dataset.r){s.ratio=+b.dataset.r;fill();update()}
+ else if(b.dataset.i)applyO(res[+b.dataset.i]);
+ else if(b.classList.contains('optbtn')){if(res[0])applyO(res[0])}
+ else if(b.id==='useT'){const v=s.t2/s.t1*s.t4/s.t3*s.t6/s.t5;s.ratio=RATIOS.reduce((a,g)=>Math.abs(g-v)<Math.abs(a-v)?g:a);fill();update()}
+ else if(b.id==='cal'){const raw=parseFloat(s.chrono),v=raw*(s.chronoU==='mps'?3.281:1);
+  if(!(v>=100&&v<=500)){txt('o-calm',raw>0&&s.chronoU==='fps'&&raw<120?`${raw} fps is too low to be a real reading. If your chrono shows m/s, pick m/s above (${raw} m/s = ${r0(raw*3.281)} fps).`:'Enter a reading between 100 and 500 fps (30 to 150 m/s).');return}
+  const k=s.cal*(v/cur.fps)**2;if(k<.3||k>3){txt('o-calm',`That reading is ${r0(v)} fps, too far from the model (${r0(cur.fps)} fps) to be the same setup. Check the inputs match your blaster.`);return}
+  s.cal=k;rc.clear();update();opt();txt('o-calm',`Calibrated to ${r0(v)} fps.`)}
+ else if(b.id==='uncal'){s.cal=1;s.chrono='';fill();update();opt()}
+ else if(b.id==='run')opt();
+ else if(b.id==='reset'){s={...D};$('follow').checked=false;$('optT').checked=true;$('preAuto').checked=true;$('rofAuto').checked=true;$('portAuto').checked=true;fill();update();opt()}
+ else if(b.id==='copy'){const c=cur,t=`V2 gel setup: M${s.spring} spring, ${s.bore} mm bore x ${s.stroke} mm stroke, ${cv(s.port)} cylinder volume, ${s.bb} x ${s.bl} mm barrel (${c.r.toFixed(2)}:1), ${s.ratio}:1 gears, ${s.kv} KV at ${s.volt} V, AOE pad ${s.pad} mm, brake ${s.brake}, pre-cock ${s.pc}%, ROF limit ${s.rof}%. Est. ${r0(c.fps)} fps (cap ${s.cap}), ${r1(c.rps)} rps, ~${r0(c.range)} m. Estimates only: confirm with a chrono.`;
+  navigator.clipboard?.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy setup',1500)}).catch(()=>{b.textContent='Copy blocked'})}});
+$('follow').checked=!!s.follow;$('optT').checked=s.optT!==false;$('preAuto').checked=s.preAuto!==false;$('rofAuto').checked=s.rofAuto!==false;$('portAuto').checked=s.portAuto!==false;fill();update();opt();
+}
+</script>
+</body>
+</html>
