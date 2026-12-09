@@ -10,11 +10,10 @@
 /* VOICE work tool, a bench tech's planning sheet, exact and calm
    IDEA the chrono readout and timing card on a gearbox tech's bench
    PICTURE live FPS readout against the 300 cap, plus a sector gear timing dial for one turn
-   COLOUR steel panel ground, black readout, white, alarm red for the cap
+   COLOUR blueprint navy ground, steel blue cards, cobalt accent, amber gold for featured/warnings, alarm red for the cap
    TYPE Inter Tight 600 + Inter
    LAYOUT laptop: inputs left, sticky black readout right; phone: title, readout, inputs, slim sticky bar */
-:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#0b0d0f,#e9edf0);--mute:light-dark(#4d5761,#9aa5af);--line:light-dark(#b9c2ca,#353b41);--soft:light-dark(#eef1f3,#262b30);--red:#e8251a;--amb:light-dark(#9a5b00,#f2b24a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0F172A;--panel:#1E293B;--ink:#FFFFFF;--mute:#94A3B8;--line:#334155;--soft:#0F172A;--red:#EF4444;--amb:#F59E0B;--acc:#2563EB;--acc2:#60A5FA}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -27,13 +26,13 @@ h3{font-size:18px;margin-bottom:10px}
 .top .in{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
 .top p{margin:8px 0 0;color:var(--mute);max-width:60ch}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
-button.pri{background:var(--ink);color:var(--bg)}
-button:hover{filter:brightness(.94)}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:#FFFFFF;border-color:var(--acc)}
+button:hover{filter:brightness(1.15)}
 button:disabled{opacity:.55;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .chip{min-height:36px;padding:0 10px;font-size:14px;border-color:var(--line)}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on{background:var(--acc);color:#FFFFFF;border-color:var(--acc)}
 .main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start;padding-top:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
 .pn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
@@ -42,55 +41,55 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .f .u{color:var(--mute);font-size:13px}
 .box{display:flex;align-items:center;gap:6px}
 input,select{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}
-input[type=range]{padding:0;accent-color:var(--red);background:none;border:0}
+input[type=range]{padding:0;accent-color:var(--acc);background:none;border:0}
 .note{font-size:14px;color:var(--mute);margin:10px 0 0;line-height:1.45}
 .note b{color:var(--ink);font-weight:600;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
 details{margin-top:8px}summary{cursor:pointer;font-size:14px;font-weight:600;min-height:32px}
-.out{position:sticky;top:12px;background:#0b0d0f;color:#f4f6f7;border:1px solid #2a3036;border-radius:12px;padding:20px}
+.out{position:sticky;top:12px;background:var(--panel);color:#FFFFFF;border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:12px;padding:20px}
 .st{font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center}
-.dot{width:12px;height:12px;border-radius:50%;background:#f4f6f7;flex:none}
-.st.warn .dot{background:#f2b24a}.st.block .dot{background:var(--red)}
+.dot{width:12px;height:12px;border-radius:50%;background:#FFFFFF;flex:none}
+.st.warn .dot{background:#F59E0B}.st.block .dot{background:var(--red)}
 .big{font:700 clamp(56px,8vw,88px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;margin:6px 0 2px;white-space:nowrap}
-.big small{font-size:20px;font-weight:600;color:#9aa5af;margin-left:6px}
+.big small{font-size:20px;font-weight:600;color:#94A3B8;margin-left:6px}
 .big.block{color:var(--red)}
-.meter{position:relative;height:14px;background:#2a3036;border-radius:7px;margin:12px 0 4px}
-.meter i{position:absolute;inset:0 auto 0 0;background:#f4f6f7;border-radius:7px}
+.meter{position:relative;height:14px;background:#334155;border-radius:7px;margin:12px 0 4px}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:7px}
 .meter b{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--red)}
-.ml{display:flex;justify-content:space-between;font-size:13px;color:#9aa5af}
-.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin:16px 0;padding:14px 0;border-block:1px solid #2a3036}
-.figs div{font-size:13px;color:#9aa5af;line-height:1.3}
-.figs b{display:block;font:600 22px "Inter Tight",sans-serif;color:#f4f6f7;white-space:nowrap}
+.ml{display:flex;justify-content:space-between;font-size:13px;color:#94A3B8}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin:16px 0;padding:14px 0;border-block:1px solid #334155}
+.figs div{font-size:13px;color:#94A3B8;line-height:1.3}
+.figs b{display:block;font:600 22px "Inter Tight",sans-serif;color:#FFFFFF;white-space:nowrap}
 .flags{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:6px}
 .flags li{padding-left:18px;position:relative;line-height:1.4}
-.flags li::before{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;border-radius:50%;background:#9aa5af}
-.flags .bad::before{background:var(--red)}.flags .warn::before{background:#f2b24a}.flags .ok::before{background:#f4f6f7}
+.flags li::before{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;border-radius:50%;background:#94A3B8}
+.flags .bad::before{background:var(--red)}.flags .warn::before{background:#F59E0B}.flags .ok::before{background:var(--acc2)}
 .fig{position:relative;min-height:300px;margin-top:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font-family:Inter,sans-serif}
-.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#c3cbd2;margin-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#CBD5E1;margin-top:6px}
 .leg span{display:flex;align-items:center;gap:6px}.leg i{width:14px;height:6px;border-radius:3px;display:inline-block}
 @keyframes chg{from{box-shadow:0 0 0 3px var(--red)}to{box-shadow:0 0 0 3px transparent}}
 .chg{animation:chg 1.2s ease-out}
 @media(prefers-reduced-motion:reduce){.chg{animation:none}}
-#applied{font-size:13px;color:#c3cbd2;margin:8px 0 0;min-height:1em}
-@keyframes flash{from{color:#f2b24a}to{color:#f4f6f7}}
+#applied{font-size:13px;color:#CBD5E1;margin:8px 0 0;min-height:1em}
+@keyframes flash{from{color:#F59E0B}to{color:#FFFFFF}}
 .figs b.flash{animation:flash 1.4s ease-out}
 @media(prefers-reduced-motion:reduce){.figs b.flash{animation:none}}
-.oh{font-size:15px;margin:18px 0 8px;color:#f4f6f7}
-.br2{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;color:#c3cbd2;margin-bottom:6px}
-.br2 .t{position:relative;height:14px;background:#2a3036;border-radius:4px}
-.br2 .t i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#f4f6f7}
-.br2 .t b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e8251a}
-.br2 .v{white-space:nowrap;color:#f4f6f7;font-weight:600}
-.br2.cur .n{color:#f4f6f7;font-weight:700}
-.vnote{font-size:13px;color:#9aa5af;margin:4px 0 0}
+.oh{font-size:15px;margin:18px 0 8px;color:#FFFFFF}
+.br2{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;color:#CBD5E1;margin-bottom:6px}
+.br2 .t{position:relative;height:14px;background:#334155;border-radius:4px}
+.br2 .t i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--acc)}
+.br2 .t b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#EF4444}
+.br2 .v{white-space:nowrap;color:#FFFFFF;font-weight:600}
+.br2.cur .n{color:#FFFFFF;font-weight:700}
+.vnote{font-size:13px;color:#94A3B8;margin:4px 0 0}
 .sprread{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--soft);font-size:13px}
 .sprread .h{display:block;margin:0 0 8px;font-size:14px;font-weight:600;color:var(--ink)}
 .sprread .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
 .sprread .g div{display:flex;justify-content:space-between;gap:8px;color:var(--mute)}
 .sprread .g b{color:var(--ink);white-space:nowrap}
 .sprread .g i{font-style:normal;font-size:12px;margin-left:4px}
-.sprread .up{color:#2e9e5b}.sprread .dn{color:var(--red)}
+.sprread .up{color:#22C55E}.sprread .dn{color:var(--red)}
 .sprread .t{display:block;margin:8px 0 0;color:var(--mute)}
 .sprread .g div{display:flex}.sprread .g{display:grid}
 @media(max-width:600px){.sprread .g{grid-template-columns:1fr}}
@@ -98,7 +97,7 @@ svg text{font-family:Inter,sans-serif}
 .why{margin:12px 0 0;border-left:3px solid var(--amb);padding:6px 0 6px 12px;font-size:14px}
 .why ul{margin:6px 0 0;padding-left:18px}
 .why li{margin:3px 0}
-.recbox{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.recbox{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--amb)}
 .recbox h3{font-size:16px;margin:0 0 6px}.recbox ul{margin:0;padding-left:18px;font-size:15px;display:grid;gap:4px}.recbox li b{white-space:nowrap}
 input.bad{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 12%,var(--soft))}
 .est{font-size:13px;color:var(--mute);margin:0 0 12px}
@@ -112,11 +111,11 @@ tr.cur td{background:var(--soft)}
 tr.ext td{color:var(--mute)}
 .bal{margin-bottom:14px}
 .tops{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:15px}
-.tops.ok{border-left:6px solid var(--ink)}.tops.diff{border-left:6px solid #f2b24a}.tops.block{border-left:6px solid var(--red)}
+.tops.ok{border-left:6px solid var(--acc)}.tops.diff{border-left:6px solid #F59E0B}.tops.block{border-left:6px solid var(--red)}
 .optbtn.hide{display:none}
-.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px;background:#0b0d0f;color:#f4f6f7;border-radius:8px;padding:12px;margin-top:10px}
-.mini div{font-size:13px;color:#9aa5af;line-height:1.3}.mini b{display:block;font:600 20px "Inter Tight",sans-serif;color:#f4f6f7;white-space:nowrap}
-.mini .r b{color:var(--red)}.mini .a b{color:#f2b24a}.balh{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px;background:#0F172A;color:#FFFFFF;border-radius:8px;padding:12px;margin-top:10px}
+.mini div{font-size:13px;color:#94A3B8;line-height:1.3}.mini b{display:block;font:600 20px "Inter Tight",sans-serif;color:#FFFFFF;white-space:nowrap}
+.mini .r b{color:var(--red)}.mini .a b{color:#F59E0B}.balh{display:flex;justify-content:space-between;gap:12px;font-weight:600}
 .bal input[type=range]{min-height:44px;flex:1 1 0;width:auto}
 .bal .u{flex:none}
 .ck{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:8px;min-height:44px}.ck input{width:22px;min-height:22px}
@@ -125,14 +124,14 @@ tr.ext td{color:var(--mute)}
 .caps{list-style:none;padding:0;margin:10px 0 0;font-size:14px;display:grid;gap:4px}.caps b{font-weight:600}
 select:disabled,input:disabled{opacity:.5}
 td.bad{color:var(--red);font-weight:600}
-.note a{color:inherit}
+.note a{color:var(--acc2)}
 .recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
-.recs .pn b{display:block;font:600 22px "Inter Tight",sans-serif;margin:2px 0 6px}
+.recs .pn b{display:block;font:600 22px "Inter Tight",sans-serif;margin:2px 0 6px;color:var(--amb)}
 .recs .pn p{margin:0;font-size:15px;color:var(--mute)}
 .asm{columns:2 340px;column-gap:32px;font-size:15px;padding-left:18px;margin:0}
 .asm li{margin-bottom:8px;break-inside:avoid}
 code{font-size:14px;overflow-wrap:anywhere}
-@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}#bar{display:flex;position:sticky;top:0;z-index:5;gap:14px;flex-wrap:wrap;justify-content:space-between;background:#0b0d0f;color:#f4f6f7;padding:10px max(4vw,16px);font-size:15px;font-weight:600}#bar .r{color:var(--red)}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}#bar{display:flex;position:sticky;top:0;z-index:5;gap:14px;flex-wrap:wrap;justify-content:space-between;background:#1E293B;border-bottom:2px solid #2563EB;color:#FFFFFF;padding:10px max(4vw,16px);font-size:15px;font-weight:600}#bar .r{color:var(--red)}}
 @media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}
 .stack td{text-align:right}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .35s ease}}
@@ -164,11 +163,11 @@ code{font-size:14px;overflow-wrap:anywhere}
   <ul class="flags" id="flags"></ul>
   <div class="fig" id="dialbox"><svg id="dial" role="img" aria-label="Sector gear timing for one turn"></svg></div>
   <div class="leg">
-   <span><i style="background:#6b7680"></i>Pre-engagement</span>
-   <span><i style="background:#fff"></i>Compression (teeth on piston)</span>
-   <span><i style="background:#3a4148"></i>Post-engagement</span>
-   <span><i style="background:#9aa5af"></i>Piston travel needed</span>
-   <span><i style="background:#e8251a"></i>Problem</span>
+   <span><i style="background:#64748B"></i>Pre-engagement</span>
+   <span><i style="background:#3B82F6"></i>Compression (teeth on piston)</span>
+   <span><i style="background:#475569"></i>Post-engagement</span>
+   <span><i style="background:#94A3B8"></i>Piston travel needed</span>
+   <span><i style="background:#EF4444"></i>Problem</span>
   </div>
   <h3 class="oh">Air volume: cylinder vs barrel</h3>
   <div id="vol"></div>
@@ -360,7 +359,7 @@ function update(){
  $('st').className='st '+status;
  txt('stt',status==='block'?'Blocked: at or over your '+s.cap+' FPS cap':status==='warn'?'Inside your safety margin: '+r0(s.cap-c.fps)+' fps below the cap':'Under the cap with '+r0(s.cap-c.fps)+' fps to spare');
  $('fps').className='big '+(status==='block'?'block':'');$('fps').innerHTML='≈'+r0(c.fps)+'<small>fps</small>';
- const top=s.cap*1.2;$('mi').style.width=cl(c.fps/top*100,0,100)+'%';$('mi').style.background=status==='block'?'#e8251a':status==='warn'?'#f2b24a':'#f4f6f7';$('mb').style.left=(s.cap/top*100)+'%';txt('mcap',s.cap+' fps cap');
+ const top=s.cap*1.2;$('mi').style.width=cl(c.fps/top*100,0,100)+'%';$('mi').style.background=status==='block'?'#EF4444':status==='warn'?'#F59E0B':'#2563EB';$('mb').style.left=(s.cap/top*100)+'%';txt('mcap',s.cap+' fps cap');
  const FG=[['Energy ≈',c.E.toFixed(2)+' J'],['Range ≈',r0(c.range)+' m'],['Straightness ≈',r0(c.straight)+'/100'],['Consistency ≈',r0(c.cons)+' (±'+r1(c.spread)+'%)'],['ROF ≈',r1(c.rps)+' rps'],['Trigger ≈',r0(c.trig)+' ms'],['Motor ≈',(c.rpm/1000).toFixed(1)+'k rpm'],['Current ≈',r0(c.amps)+' A'],['Cyl:barrel',c.r.toFixed(2)+':1'],['Pre / post',r0(c.pre)+'° / '+r0(c.post)+'°'],['AOE left',r1(c.aoeRes)+'°'],['Brake, pre-cock',{strong:'Strong',soft:'Soft',off:'Off'}[s.brake]+', '+s.pc+'%']];
  const fg=$('figs'),prev=[...fg.querySelectorAll('b')].map(b=>b.textContent);
  fg.innerHTML=FG.map(([a,b],i)=>`<div>${a}<b class="${prev.length&&prev[i]!==b?'flash':''}">${b}</b></div>`).join('');
@@ -403,7 +402,7 @@ function engX(c){const P=engPlan(c),M=mos(),L=[];
  return P}
 function cylT(){const ceil=ceilW(),rows=PORTS.map(p=>{const c=calc({...s,port:p});const hot=c.fps*(1+c.spread/100);return {p,c,fits:c.fps<=ceil&&hot<s.cap-1,over:hot>=s.cap-1||c.fps>=s.cap}});
  const fit=rows.filter(r=>r.fits),best=fit.length?fit.reduce((a,b)=>b.c.stab>a.c.stab+.01?b:a):null;
- $('o-cylt').innerHTML=`<span class="h">Which cylinder volume is most stable with M${s.spring}, a ${s.bl} mm barrel and ${s.bb} mm ID</span><span class="scroll" style="display:block"><table class="cylt" style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Volume</th><th>Stability</th><th>FPS</th><th>Ratio</th><th>Str / con</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.p===s.port?'cur':''}"><td style="text-align:left">${cv(r.p)}${best&&r.p===best.p?' <b style="color:#2e9e5b">most stable</b>':''}${r.p===s.port?' (yours)':''}</td><td><b>${r0(r.c.stab)}</b></td><td class="${r.over?'bad':''}">${r0(r.c.fps)}${r.over?' over':''}</td><td>${r.c.r.toFixed(2)}</td><td>${r0(r.c.straight)} / ${r0(r.c.cons)}</td><td>${r.p===s.port||r.over?'':`<button data-port="${r.p}">Use</button>`}</td></tr>`).join('')}</tbody></table></span><span class="t">${best?`<b>${cv(best.p)}</b> is the most stable volume here: ratio ${best.c.r.toFixed(2)}:1 (target 1.7:1), straightness ${r0(best.c.straight)}, consistency ${r0(best.c.cons)}. ${best.p===s.port?'You are using it.':`You are on ${cv(s.port)}.`} Stability = average of straightness and consistency. Rows marked over break the ${s.cap} cap (hottest shot) and can't be used.${Math.abs(best.c.r-1.7)>.3?` For more stability, ${best.c.r<1.7?`shorten the barrel to about ${r0(best.c.idealLo)}–${r0(best.c.idealHi)} mm`:`lengthen the barrel to about ${r0(best.c.idealLo)}–${r0(best.c.idealHi)} mm`} for ${cv(best.p)}${s.spring>90?', or drop to a softer spring with a fuller cylinder':''}.`:''}`:`No volume keeps M${s.spring} under the cap with this barrel: use a softer spring or let Optimise choose.`}</span>`}
+ $('o-cylt').innerHTML=`<span class="h">Which cylinder volume is most stable with M${s.spring}, a ${s.bl} mm barrel and ${s.bb} mm ID</span><span class="scroll" style="display:block"><table class="cylt" style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Volume</th><th>Stability</th><th>FPS</th><th>Ratio</th><th>Str / con</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.p===s.port?'cur':''}"><td style="text-align:left">${cv(r.p)}${best&&r.p===best.p?' <b style="color:#22C55E">most stable</b>':''}${r.p===s.port?' (yours)':''}</td><td><b>${r0(r.c.stab)}</b></td><td class="${r.over?'bad':''}">${r0(r.c.fps)}${r.over?' over':''}</td><td>${r.c.r.toFixed(2)}</td><td>${r0(r.c.straight)} / ${r0(r.c.cons)}</td><td>${r.p===s.port||r.over?'':`<button data-port="${r.p}">Use</button>`}</td></tr>`).join('')}</tbody></table></span><span class="t">${best?`<b>${cv(best.p)}</b> is the most stable volume here: ratio ${best.c.r.toFixed(2)}:1 (target 1.7:1), straightness ${r0(best.c.straight)}, consistency ${r0(best.c.cons)}. ${best.p===s.port?'You are using it.':`You are on ${cv(s.port)}.`} Stability = average of straightness and consistency. Rows marked over break the ${s.cap} cap (hottest shot) and can't be used.${Math.abs(best.c.r-1.7)>.3?` For more stability, ${best.c.r<1.7?`shorten the barrel to about ${r0(best.c.idealLo)}–${r0(best.c.idealHi)} mm`:`lengthen the barrel to about ${r0(best.c.idealLo)}–${r0(best.c.idealHi)} mm`} for ${cv(best.p)}${s.spring>90?', or drop to a softer spring with a fuller cylinder':''}.`:''}`:`No volume keeps M${s.spring} under the cap with this barrel: use a softer spring or let Optimise choose.`}</span>`}
 function cylX(c){const Ab=Math.PI*(s.bb/2)**2,hw=.3*(1-.5*s.w/100),lo=c.Vc/((1.7+hw)*Ab),hi=c.Vc/((1.7-hw)*Ab),fit=s.bl>=lo-.5&&s.bl<=hi+.5;
  $('o-cylx').innerHTML=`Cylinder volume <b>${cv(s.port)}</b> (${r1(c.Vc/1000)} cc) ${s.portAuto!==false?`picked for M${s.spring} and your ${s.bl} mm barrel: the volume closest to a 1.7:1 cylinder to barrel ratio that keeps this spring under ${r0(ceilW())} fps mean and ${s.cap} on the hottest shot`:'set by hand'}. With your ${s.bb} mm barrel ID it suits a <b>${r0(lo)}–${r0(hi)} mm</b> barrel; yours is ${s.bl} mm${fit?' (fits)':s.bl<lo?' (short: the cylinder over-volumes it)':' (long: the cylinder under-volumes it)'}.`}
 function rofX(c){const M=mos(),w=s.w/100,lf=c.rpm/(s.kv*s.volt),tF=s.feed*(1-.2*w),tC=c.chaseRps*(.95-.2*w),tgt=Math.min(tF,tC),hd=`${s.volt} V × ${s.kv} KV × load ${lf.toFixed(2)} ÷ 60 ÷ ${s.ratio}:1 = <b>${r1(c.rpsRaw)} rps</b> at full speed`;
@@ -448,10 +447,10 @@ function recs(c){
 function side(c){
  const hw=.3*(1-.5*s.w/100),Ab=c.Vb/s.bl,mx=Math.max(c.Vc,c.Vb)*1.1,tl=c.Vc/((1.7-hw)*Ab),th=c.Vc/((1.7+hw)*Ab);
  $('vol').innerHTML=`<div class="br2"><span class="n">Cylinder</span><div class="t"><i style="width:${c.Vc/mx*100}%"></i></div><span class="v">${r1(c.Vc/1000)} cc</span></div>`+
-  `<div class="br2"><span class="n">Barrel</span><div class="t"><i style="width:${c.Vb/mx*100}%;background:#9aa5af"></i></div><span class="v">${r1(c.Vb/1000)} cc</span></div>`+
+  `<div class="br2"><span class="n">Barrel</span><div class="t"><i style="width:${c.Vb/mx*100}%;background:#94A3B8"></i></div><span class="v">${r1(c.Vb/1000)} cc</span></div>`+
   `<p class="vnote">${cv(s.port)} cylinder, ${s.bl} mm × ${s.bb} mm barrel: ratio ${c.r.toFixed(2)}:1. For this slider position the barrel should be ${r0(th)}–${r0(tl)} mm${s.bl<th||s.bl>tl?' (yours is outside it)':' (yours fits)'}.</p>`;
  const rows=RATIOS.map(g=>{const t={...s,ratio:g},k=calc(t);return{g,k}}),top=Math.max(...rows.map(o=>Math.max(o.k.rpsRaw,o.k.chaseRps)))*1.05;
- $('gr').innerHTML=rows.map(({g,k})=>`<div class="br2 ${g===s.ratio?'cur':''}"><span class="n">${g}:1${g===s.ratio?' (yours)':''}</span><div class="t"><i style="width:${k.rps/top*100}%;background:${k.rps>s.feed+.05||k.win<k.travel?'#f2b24a':'#f4f6f7'}"></i><b style="left:${s.feed/top*100}%"></b></div><span class="v">${r1(k.rps)} rps</span></div>`).join('')+
+ $('gr').innerHTML=rows.map(({g,k})=>`<div class="br2 ${g===s.ratio?'cur':''}"><span class="n">${g}:1${g===s.ratio?' (yours)':''}</span><div class="t"><i style="width:${k.rps/top*100}%;background:${k.rps>s.feed+.05||k.win<k.travel?'#F59E0B':'#2563EB'}"></i><b style="left:${s.feed/top*100}%"></b></div><span class="v">${r1(k.rps)} rps</span></div>`).join('')+
   `<p class="vnote">Bars show ROF with your motor, battery, spring and ${mos().rof?'ROF limit of '+s.rof+'%':'no ROF limit'}; the red line is your ${s.feed} rps gel feed rate. Amber means over the feed rate or piston chase.</p>`}
 const lbl=id=>{const t=$(id),hd=[...t.tHead.rows[0].cells].map(c=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>{if(hd[i])c.dataset.l=hd[i]})};
 const sv=$('dial');
@@ -459,13 +458,13 @@ function draw(){const c=cur;if(!c)return;const W=sv.clientWidth,H=sv.clientHeigh
  const cx=W/2,cy=H/2,rad=Math.min(W/2-58,H/2-30),Pt=(r,a)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
  const arc=(r,a0,a1,col,w,x='')=>{if(a1-a0<.5)return'';a1=Math.min(a1,a0+359.5);const[p,q]=Pt(r,a0),[u,v]=Pt(r,a1);return`<path d="M${p} ${q}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${u} ${v}" fill="none" stroke="${col}" stroke-width="${w}" ${x}/>`};
  const rel=c.pre+c.comp,chase=c.win<c.travel;let h='';
- h+=arc(rad,0,c.pre,'#6b7680',14)+arc(rad,c.pre,rel,'#fff',14)+arc(rad+12,c.pre,rel,'#fff',7,'stroke-dasharray="3 4"')+arc(rad,rel,360,'#3a4148',14);
- h+=arc(rad-22,rel,rel+c.need,chase?'#e8251a':'#9aa5af',6,'stroke-linecap="round"');
- h+=arc(rad-38,0,c.over,c.over>c.pre?'#e8251a':'#6b7680',4,'stroke-dasharray="2 4"');
- if(c.pc>0){const[a,b]=Pt(rad,c.pre+c.comp*c.pc);h+=`<circle cx="${a}" cy="${b}" r="7" fill="#e8251a" stroke="#0b0d0f" stroke-width="2"/>`}
- const lab=(a,t)=>{const[x,y]=Pt(rad+26,a);const an=Math.abs(x-cx)<8?'middle':x>cx?'start':'end';return`<text x="${x}" y="${y+5}" text-anchor="${an}" fill="#c3cbd2" font-size="13" style="paint-order:stroke;stroke:#0b0d0f;stroke-width:4px">${t}</text>`};
+ h+=arc(rad,0,c.pre,'#64748B',14)+arc(rad,c.pre,rel,'#3B82F6',14)+arc(rad+12,c.pre,rel,'#3B82F6',7,'stroke-dasharray="3 4"')+arc(rad,rel,360,'#475569',14);
+ h+=arc(rad-22,rel,rel+c.need,chase?'#EF4444':'#94A3B8',6,'stroke-linecap="round"');
+ h+=arc(rad-38,0,c.over,c.over>c.pre?'#EF4444':'#64748B',4,'stroke-dasharray="2 4"');
+ if(c.pc>0){const[a,b]=Pt(rad,c.pre+c.comp*c.pc);h+=`<circle cx="${a}" cy="${b}" r="7" fill="#EF4444" stroke="#0F172A" stroke-width="2"/>`}
+ const lab=(a,t)=>{const[x,y]=Pt(rad+26,a);const an=Math.abs(x-cx)<8?'middle':x>cx?'start':'end';return`<text x="${x}" y="${y+5}" text-anchor="${an}" fill="#CBD5E1" font-size="13" style="paint-order:stroke;stroke:#0F172A;stroke-width:4px">${t}</text>`};
  h+=lab(0,'Stop')+lab(rel,'Release');if(c.pc>0)h+=lab(c.pre+c.comp*c.pc,'Pre-cock');
- h+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#f4f6f7" font-size="26" font-weight="700">${r1(c.rps)} rps</text><text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#9aa5af" font-size="13">window ${r1(c.win)} ms</text><text x="${cx}" y="${cy+34}" text-anchor="middle" fill="${chase?'#e8251a':'#9aa5af'}" font-size="13">piston ${r1(c.travel)} ms</text>`;
+ h+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#FFFFFF" font-size="26" font-weight="700">${r1(c.rps)} rps</text><text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#94A3B8" font-size="13">window ${r1(c.win)} ms</text><text x="${cx}" y="${cy+34}" text-anchor="middle" fill="${chase?'#EF4444':'#94A3B8'}" font-size="13">piston ${r1(c.travel)} ms</text>`;
  sv.innerHTML=h}
 const ro=new ResizeObserver(draw);ro.observe($('dialbox'));
 
